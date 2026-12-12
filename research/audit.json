@@ -1,0 +1,144 @@
+{
+  "protocol": {
+    "seed": 142,
+    "day": 172,
+    "budget": 20,
+    "candidates": 99,
+    "units": "fractions"
+  },
+  "proposed": {
+    "ids": [
+      86,
+      71,
+      85,
+      87,
+      72,
+      70,
+      64,
+      53,
+      84,
+      63,
+      61,
+      88,
+      76,
+      67,
+      60,
+      90,
+      62,
+      59,
+      81,
+      78
+    ],
+    "coverage": 0.292274975929
+  },
+  "fullPoolGreedy": {
+    "ids": [
+      86,
+      71,
+      85,
+      87,
+      72,
+      70,
+      64,
+      53,
+      84,
+      63,
+      61,
+      88,
+      76,
+      67,
+      60,
+      90,
+      62,
+      59,
+      81,
+      78
+    ],
+    "coverage": 0.292274975929
+  },
+  "random": {
+    "seed": 671482,
+    "trials": 1000,
+    "mean": 0.2306745359,
+    "p05": 0.218244776539,
+    "median": 0.230472716127,
+    "p95": 0.244254824317,
+    "max": 0.259212002438,
+    "atLeastProposed": 0
+  },
+  "certificate": {
+    "ids": [
+      86,
+      71,
+      85,
+      87,
+      72,
+      70,
+      64,
+      53,
+      84,
+      63,
+      61,
+      88,
+      76,
+      67,
+      60,
+      90,
+      62,
+      59,
+      81,
+      78
+    ],
+    "coverage": 0.292274975929,
+    "tolerance": 1e-12,
+    "nodes": 33,
+    "standaloneCeiling": 0.294670877582
+  },
+  "independentChecks": {
+    "originalGrid": {
+      "crownScale": 1,
+      "spatialStepM": 2,
+      "times": 17,
+      "observations": 19584,
+      "baseline": 0.161784423235,
+      "coverage": 0.292274975929,
+      "gain": 0.130490552694
+    },
+    "finerSpaceOnly": {
+      "crownScale": 1,
+      "spatialStepM": 0.5,
+      "times": 17,
+      "observations": 78336,
+      "baseline": 0.162442399836,
+      "coverage": 0.29309631828,
+      "gain": 0.130653918443
+    },
+    "finerSpaceAndTime": {
+      "crownScale": 1,
+      "spatialStepM": 0.5,
+      "times": 96,
+      "observations": 442368,
+      "baseline": 0.150332403834,
+      "coverage": 0.279478578986,
+      "gain": 0.129146175152
+    },
+    "smallerNewCrowns": {
+      "crownScale": 0.8,
+      "spatialStepM": 0.5,
+      "times": 96,
+      "observations": 442368,
+      "baseline": 0.150332403834,
+      "coverage": 0.248079170539,
+      "gain": 0.0977467667049
+    },
+    "largerNewCrowns": {
+      "crownScale": 1.2,
+      "spatialStepM": 0.5,
+      "times": 96,
+      "observations": 442368,
+      "baseline": 0.150332403834,
+      "coverage": 0.308591951523,
+      "gain": 0.158259547689
+    }
+  }
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10161f">
+  <title>HELIOS · Urban Shade Lab</title>
+  <meta name="description" content="Design a cooler walk. Plant trees, study solar exposure in 3D and compare a 20-tree plan with machine learning and geometric simulation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310161f'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffc450' stroke-dasharray='2 2' stroke-width='9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <div class="identity"><span id="brand"></span><b>HELIOS</b><span class="subtitle">Urban Shade Lab</span></div>
+  <nav aria-label="Workspace">
+    <button id="design" class="on" data-icon="draft">Design</button>
+    <button id="compare" data-icon="compare">Compare</button>
+    <button id="method" data-icon="model">Model</button>
+  </nav>
+  <div class="header-right"><button class="square" id="help" title="How to use HELIOS" aria-label="How to use HELIOS" data-icon="help"></button>
+    <button id="export" class="outline" data-icon="save" aria-label="Export plan"><span>Export</span></button></div>
+</header>
+<main>
+  <div id="scene" aria-label="Interactive 3D district. Drag to orbit, shift-drag to pan, scroll to zoom." tabindex="0">
+    <div id="mapA" class="map"></div><div id="mapB" class="map" hidden></div>
+    <div class="edge"></div>
+  </div>
+  <aside id="panel" class="glass">
+    <div class="location">
+      <div><div class="eyebrow"><span data-icon="pin"></span>Irvine, CA <span class="smalltag">Simulated</span></div>
+      <div class="selectwrap"><select id="district" aria-label="Select a district"></select><span data-icon="chev"></span></div></div>
+      <button id="collapse" class="square" aria-label="Toggle details" data-icon="chev"></button>
+    </div>
+    <div id="stats">
+      <div class="metrics">
+        <div class="row labelrow">Pedestrian shade<button id="scoreInfo" class="tiny" aria-label="How shade is calculated" data-icon="info"></button></div>
+        <div class="scoreline"><strong id="coverage">–</strong><span id="gain" class="gain"></span></div>
+        <div class="support" id="base"></div>
+        <div id="curve" role="img" aria-label="Shade through the day"></div>
+        <div id="chartKey"></div>
+      </div>
+      <div id="budget">
+        <div class="row between"><div class="row labelrow"><span data-icon="tree"></span>Tree budget</div><div id="count"></div></div>
+        <div id="segments"></div>
+        <div class="row between small"><span id="planName"></span><button id="clear" class="textbtn" data-icon="reset">Clear trees</button></div>
+      </div>
+      <div id="alternative" hidden></div>
+      <div class="actions">
+        <button class="primary" id="optimize" data-icon="spark">Optimize with AI</button>
+        <button class="secondary" id="challenge" data-icon="trophy">Challenge AI</button>
+      </div>
+    </div>
+  </aside>
+  <div id="tools" class="glass group">
+    <button id="orbit" data-icon="orbit" title="Orbit view (V)">Explore</button>
+    <button id="plant" data-icon="plant" title="Add or remove a tree (T)">Plant</button>
+    <button id="build" data-icon="city" title="Change building massing (B)">Buildings</button>
+    <i></i>
+    <button id="undo" data-icon="undo" class="square" aria-label="Undo" title="Undo (Ctrl Z)"></button>
+    <button id="redo" data-icon="redo" class="square" aria-label="Redo" title="Redo (Ctrl Y)"></button>
+  </div>
+  <div id="compareTags" hidden><b id="leftTag" class="glass"></b><b id="rightTag" class="glass"></b><div class="seam"></div></div>
+  <button id="layers" data-icon="layers" class="glass" aria-label="Map layers"><span>Layers</span><em data-icon="chev"></em></button>
+  <div id="layerMenu" hidden class="glass pop">
+    <b>Street overlay</b>
+    <button data-layer="sun"><span class="swatch"></span>Sun exposure</button>
+    <button data-layer="demand"><span class="swatch demand"></span>Foot traffic</button>
+    <button data-layer="plain"><span class="swatch plain"></span>Base map</button>
+    <label><input id="walkers" type="checkbox" checked>Pedestrian animation</label>
+  </div>
+  <div id="instructions" class="glass" hidden></div>
+  <div id="building" class="glass pop" hidden>
+    <div class="row between"><b id="buildingTitle">Building</b><button data-icon="close" id="closeBuilding" class="tiny" aria-label="Close building controls"></button></div>
+    <label>Height <strong id="heightText"></strong></label>
+    <input id="height" type="range" min="3" max="55" step="1" aria-label="Building height">
+    <label>Move by 1 meter</label>
+    <div class="row between" id="move"><button data-move="0,-1">N</button><button data-move="0,1">S</button><button data-move="1,0">E</button><button data-move="-1,0">W</button></div>
+    <button id="restore" class="textbtn" data-icon="reset">Restore building</button>
+  </div>
+  <div id="mapButtons">
+    <button id="compass" class="glass" title="Face north" aria-label="Face north"><b id="needle"><span>N</span><svg viewBox="0 0 20 26"><path d="M10 1L17 22L10 18L3 22Z" fill="#ffca62"/><path d="M10 1L10 18L3 22Z" fill="#f6f7fb"/></svg></b></button>
+    <div class="glass">
+      <button id="plus" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+      <button id="minus" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+      <button id="top" data-icon="top" aria-label="Toggle aerial view" title="Top view / 3D"></button>
+      <button id="fit" data-icon="fit" aria-label="Reset camera" title="Reset camera (R)"></button>
+    </div>
+  </div>
+  <div id="legend" class="glass">
+    <div class="row between"><b id="legendName">Sun exposure</b><span id="instant"></span></div>
+    <div class="ramp"></div><div class="row between" id="rampText"><span>Shaded</span><span>Exposed</span></div>
+  </div>
+  <div id="time" class="glass">
+    <button id="play" aria-label="Play solar time" title="Play or pause solar time" data-icon="play"></button>
+    <div id="clock"><b></b><span></span></div>
+    <div class="scrub">
+      <div id="ticks"></div>
+      <input type="range" id="hour" min="360" max="1080" step="5" value="900" aria-label="Local solar time">
+      <div class="row between ticklabels"><span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span></div>
+    </div>
+    <div class="date"><span data-icon="calendar"></span><select aria-label="Study date" id="day"></select><span data-icon="chev"></span></div>
+  </div>
+  <div id="scale"></div>
+  <div id="hint"><span data-icon="mouse"></span>Drag to orbit <i></i> Shift + drag to pan <i></i> Scroll to zoom</div>
+  <div id="tip" hidden></div>
+  <div id="toast" hidden role="status"></div>
+</main>
+<dialog id="dialog"><form method="dialog"><button id="close" class="square" aria-label="Close" data-icon="close"></button></form><div id="content"></div></dialog>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

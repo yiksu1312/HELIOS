@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10161f">
+  <title>HELIOS · Urban Shade Lab</title>
+  <meta name="description" content="Design a cooler walk. Plant trees, study solar exposure in 3D and compare a 20-tree plan with machine learning and geometric simulation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310161f'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffc450' stroke-dasharray='2 2' stroke-width='9'/%3E%3C/svg%3E">
+  <style>
+:root{
+  color-scheme:dark;--bg:#0e151f;--edge:rgba(198,216,234,.16);--muted:#a4b4c6;
+  --text:#f5f7fb;--sun:#ffc255;--mint:#65e6bd;--pad:24px;--side:310px;
+  --head:70px;--timebottom:45px;--center:calc(50% + var(--side) * .5 + 6px);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);
+  font-size:16px;font-synthesis:none;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden}
+button,select,input{font:inherit;color:inherit;accent-color:var(--sun)}
+button,select{cursor:pointer;border:0;outline-offset:3px;appearance:none;background:none;font-weight:550}
+button,.row,header,.identity,nav,.header-right,.group,.scoreline,.date,.location,.eyebrow,.selectwrap,#chartKey,#hint,#tools,#time{display:flex;align-items:center}
+button{justify-content:center;gap:8px;min-height:38px;line-height:1.1;border-radius:9px;font-size:.9rem;padding:0 13px;transition:background-color .16s,color .16s,transform .16s}
+button:hover:not(:disabled){background-color:#d2e4fa14;color:#fff}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.37;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+select{position:relative;z-index:1;border-radius:4px}option{background:#15202b;color:white;font-size:1rem}
+[hidden]{display:none!important}
+svg{display:block;flex-shrink:0}svg.ico{width:18px;height:18px;vertical-align:middle}
+span[data-icon],em[data-icon]{display:inline-flex;align-items:center;justify-content:center}
+.between{justify-content:space-between}.row{gap:8px}
+.glass,#toast,#tip{background:rgba(14,22,33,.94);box-shadow:0 8px 30px #030b163b,0 2px 5px #0002;backdrop-filter:blur(18px);border:1px solid var(--edge);border-radius:14px}
+header{height:var(--head);border-bottom:1px solid var(--edge);position:relative;z-index:4;background:#0e141d;padding:0 var(--pad);justify-content:space-between;gap:8px}
+.identity{gap:12px}.identity b{font-family:"Segoe UI",Arial,sans-serif;font-size:1.34rem;font-weight:650;letter-spacing:.16em}
+#brand svg{width:36px;height:36px}
+.subtitle{border-left:1px solid #35404e;padding:2px 0 2px 16px;margin-left:2px;color:#beccda;font-size:.91rem;font-weight:450}
+nav{height:100%;position:absolute;left:50%;transform:translateX(-50%);gap:13px}
+nav button{height:100%;border-radius:0;position:relative;color:#9fabbc;padding:0 14px;font-size:.95rem;gap:9px}
+nav button.on{color:var(--sun)}
+nav button.on:after{content:"";height:2px;background:var(--sun);position:absolute;left:7px;right:7px;bottom:0}
+.header-right{gap:12px}.square{width:37px;min-height:36px;padding:0;color:#c1cedc}.square svg.ico{width:20px;height:20px}
+.outline,.secondary{border:1px solid #ffffff26;background:#ffffff05}
+#export{padding:0 16px;gap:9px}
+main{position:relative;width:100%;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));isolation:isolate;overflow:hidden}
+main>div,main>aside,main>button{position:absolute}
+#scene,.map,.edge{position:absolute;inset:0;overflow:hidden}
+#scene{cursor:grab;touch-action:none;outline-offset:-2px;user-select:none}
+#scene.drag{cursor:grabbing!important}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edge{pointer-events:none;background:linear-gradient(0deg,#091220b8 0%,transparent 20%,transparent 90%,#0b111d50),linear-gradient(90deg,#07101e45,transparent 37%)}
+#panel{left:var(--pad);top:var(--pad);width:var(--side);max-height:calc(100% - var(--pad) * 2);overflow:auto;scrollbar-width:thin;border-radius:18px;z-index:2}
+.location{justify-content:space-between;padding:21px 22px 20px}
+.eyebrow{font-size:.82rem;color:#bac9d9;gap:6px;line-height:1.4}
+.eyebrow svg.ico{width:15px;height:15px;color:var(--sun)}
+.smalltag{letter-spacing:.025em;color:#bbcad8;font-size:.75rem;background:#253241;padding:2px 7px;border-radius:5px;margin-left:3px}
+.selectwrap{position:relative;margin-top:5px;width:fit-content}
+#district{font-weight:620;font-size:1.49rem;letter-spacing:-.035em;padding:0 28px 2px 0;max-width:255px}
+.selectwrap span{position:absolute;right:0;color:#b6c4d5}
+#collapse{display:none}.metrics,#budget,#alternative{padding:21px 22px;border-top:1px solid var(--edge)}
+.labelrow{color:#dce4ec;font-weight:520;font-size:.94rem}
+.labelrow span[data-icon]{color:var(--mint)}
+.tiny{padding:0;min-height:20px;color:#93a3b4}.tiny svg.ico{width:15px;height:15px}
+.scoreline{margin:8px 0 5px;gap:12px;flex-wrap:wrap}
+.scoreline strong{font-size:3.1rem;line-height:1.08;font-weight:570;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.scoreline strong span{font-size:.68em;margin-left:2px;font-weight:480}
+.gain{font-weight:600;font-size:.82rem;color:var(--mint);border-radius:6px;padding:5px 8px;background:#42e4ab18}
+.support,.small,#chartKey{font-size:.81rem;color:var(--muted);line-height:1.42}
+#curve{margin:18px 0 11px;min-height:74px;position:relative;cursor:crosshair}
+#curve svg{width:100%;height:90px;overflow:visible}
+#chartKey{gap:17px}#chartKey span{display:flex;align-items:center;gap:7px}
+#chartKey i{display:block;width:14px;border-top:2px solid var(--mint)}
+#chartKey .ref{border-top:2px dashed #96a6ba}
+#chartKey .ai{border-color:var(--sun)}
+#count{font-size:.9rem;color:#aebccc;font-variant-numeric:tabular-nums}
+#count b{color:white;font-size:1.08rem;font-weight:600}
+#segments{display:flex;gap:4px;margin:13px 0 10px}
+#segments i{height:16px;flex:1;border-radius:2px;background:#334354}
+#segments .used{background:var(--mint)}
+.textbtn{color:#c7d3df;padding:2px 0;font-size:.81rem;min-height:22px;font-weight:450;gap:5px}
+.textbtn svg.ico{width:14px;height:14px}.textbtn:hover:not(:disabled){background:none;color:var(--sun)}
+.actions{display:grid;gap:10px;padding:2px 21px 21px}
+.actions button,.primary,.secondary{height:44px;font-size:.94rem}
+.primary{background:var(--sun);color:#231b10;font-weight:650;box-shadow:inset 0 1px #ffe8ac66}
+.primary:hover:not(:disabled){background-color:#ffd27e;color:#171409}
+.secondary{color:#dce7f3}#challenge svg{color:#e9c481}
+#tools,#layers{top:var(--pad);min-height:48px;border-radius:13px}
+#tools{left:var(--center);transform:translateX(-50%);padding:5px;gap:2px}
+.group button{min-height:36px;color:#c2cfde;font-size:.88rem;padding:0 12px;white-space:nowrap;font-weight:510}
+.group button.on{color:#ffca6a;background:#ffc0501c}
+.group i{height:23px;border-left:1px solid var(--edge);margin:0 4px}
+.group button.square{padding:0;width:33px}.group button.square svg.ico{width:17px;height:17px}
+#layers{right:var(--pad);gap:10px;padding:0 15px}
+#layers:hover{background:#233040}#layers em svg.ico{width:14px}
+.pop{position:absolute;right:var(--pad);top:calc(var(--pad) + 56px);padding:15px 14px;width:212px;z-index:5;font-size:.9rem}
+.pop b{display:block;margin:0 4px 9px}.pop button{justify-content:flex-start;font-size:.88rem;font-weight:450;padding:0 8px}
+#layerMenu button{width:100%}#layerMenu .on{background:#ffffff0e;color:var(--sun)}
+.pop label{display:flex;gap:8px;align-items:center;border-top:1px solid var(--edge);margin-top:9px;padding-top:12px;cursor:pointer;font-size:.84rem;color:#cbdaea}
+.swatch{background:linear-gradient(105deg,#3bc4ac,#ffce62,#ef622b);width:22px;height:16px;border-radius:3px}
+.swatch.demand{background:linear-gradient(105deg,#3685c0,#ff6691)}.swatch.plain{background:#748191}
+#building{top:calc(var(--pad) + 62px);right:calc(var(--pad) + 62px);z-index:4}
+#building b{margin:0}#building label{justify-content:space-between}#height{width:100%;cursor:ew-resize}
+#move{margin:8px 0 4px}#move button{background:#253547;justify-content:center;flex:1;min-height:33px}
+#instructions,#toast,#tip{padding:10px 15px;font-size:.84rem;line-height:1.4;text-align:center;pointer-events:none}
+#instructions{top:calc(var(--pad) + 58px);left:var(--center);transform:translateX(-50%);max-width:480px;font-weight:490}
+#toast{bottom:calc(var(--timebottom) + 102px);left:var(--center);transform:translateX(-50%);z-index:8;max-width:min(460px,88vw);color:#fff;border-color:#dfebff55}
+#tip{font-size:.8rem;position:fixed;padding:8px 12px;z-index:9;border-radius:9px}
+#mapButtons{right:var(--pad);bottom:calc(var(--timebottom) + 106px);display:grid;gap:13px;width:44px}
+#mapButtons button{padding:0;min-height:41px;width:100%;color:#edf4fb}
+#mapButtons .glass{border-radius:12px}#mapButtons #compass{border-radius:50%;height:45px}
+#mapButtons button+button{border-top:1px solid var(--edge);border-radius:0}
+#needle{display:flex;align-items:center;flex-direction:column;gap:0;font-size:.65rem}#needle svg{width:18px;height:22px}
+#legend{right:calc(var(--pad) + 62px);bottom:calc(var(--timebottom) + 105px);padding:12px 15px;min-width:198px;background:#0e1724dc;pointer-events:none}
+#legend b{font-size:.83rem;font-weight:550}#legend span{color:#c1d1e0;font-size:.76rem}
+.ramp{width:100%;height:6px;margin:10px 0 6px;border-radius:3px;background:linear-gradient(90deg,#42d3b6,#ffd764 44%,#fc7628 77%,#ff481e)}
+#time{left:var(--center);transform:translateX(-50%);bottom:var(--timebottom);width:min(790px,calc(100% - var(--side) - var(--pad) * 4 - 16px));gap:16px;padding:17px 20px;min-height:82px;border-radius:16px}
+#play{background:var(--sun);border-radius:50%;width:38px;height:38px;padding:0;color:#24231d;flex-shrink:0}
+#play:hover{background-color:#ffda92}
+#clock{display:grid;gap:4px;min-width:86px}
+#clock b{font-size:1.12rem;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#clock span{display:flex;align-items:center;font-size:.77rem;color:#c0ccdc;gap:4px}
+#clock svg.ico{width:15px;height:15px;color:var(--sun)}
+.scrub{position:relative;height:48px;flex:1;margin:0 4px;font-size:.76rem;color:#aab9cb}
+#ticks,.ticklabels{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;pointer-events:none}
+#ticks{bottom:auto;top:0;align-items:flex-end;height:14px;margin:0 6px}
+#ticks i{display:block;width:1px;height:5px;background:#536478}
+#ticks i:nth-child(4n+1){height:10px;background:#95a7bb}
+#hour{position:absolute;left:0;right:0;width:100%;appearance:none;height:25px;background:transparent;margin:0;top:9px;cursor:ew-resize;padding:0}
+#hour::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--sun) var(--p),#3a4858 var(--p))}
+#hour::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;position:relative;top:-5px;background:#ffe0a1;border:2px solid #ffbb40;box-shadow:0 0 0 5px #ffc2562e,0 0 14px #ffc25666}
+#hour::-moz-range-track{height:4px;background:linear-gradient(to right,var(--sun) var(--p),#3a4858 var(--p))}
+.date{position:relative;gap:5px;padding-left:16px;border-left:1px solid var(--edge);height:31px;color:#c9d7e3}
+.date span:last-child{position:absolute;right:0}.date span:last-child svg{width:15px}
+#day{padding:7px 18px 7px 2px;font-size:.89rem;color:#e2e9f2}
+#scale,#hint{bottom:15px;color:#c6d3e2;font-size:.77rem;pointer-events:none;text-shadow:0 1px 3px #000}
+#scale{left:var(--pad);text-align:center;border-bottom:1px solid #e8f2ff;padding-bottom:4px}
+#scale:before,#scale:after{content:"";position:absolute;bottom:0;width:1px;background:#e8f2ff;height:5px;left:0}
+#scale:after{right:0;left:auto}
+#hint{gap:10px;left:var(--center);transform:translateX(-50%);white-space:nowrap}
+#hint svg.ico{width:14px;height:14px}#hint i{width:3px;height:3px;border-radius:50%;background:#99aac0}
+#compareTags{inset:0;pointer-events:none}
+#compareTags b{position:absolute;top:var(--pad);padding:12px 16px;font-size:.9rem;font-weight:550;transform:translateX(-50%);white-space:nowrap}
+#leftTag{color:var(--mint)}#rightTag{color:var(--sun)}.seam{position:absolute;top:0;bottom:0;width:1px;background:#c7d9ea88}
+#alternative{font-size:.89rem;color:#bacbdb}
+#alternative strong{color:var(--sun);font-size:1.15rem}
+#alternative p{margin:10px 0 0;line-height:1.5;font-size:.85rem}
+dialog{width:min(610px,93vw);max-height:88dvh;padding:30px 32px;border:1px solid #354656;background:#121d2a;border-radius:20px;color:var(--text);box-shadow:0 25px 80px #0008}
+dialog::backdrop{background:#02070eb8;backdrop-filter:blur(6px)}
+dialog form{position:absolute;right:14px;top:14px}
+dialog h2{margin:5px 35px 14px 0;font-size:1.55rem;letter-spacing:-.025em}
+dialog h3{margin:22px 0 5px;font-weight:600;font-size:1rem}
+dialog p,dialog li{font-size:.95rem;line-height:1.58;color:#bdcddd;margin:8px 0}
+dialog strong{color:#f0f7ff}dialog li{margin-bottom:12px}dialog ol{padding-left:20px}
+dialog .primary,dialog .secondary{margin:13px 0 0;width:100%}
+dialog table{width:100%;border-collapse:collapse;font-size:.92rem;color:#e1ebf6;margin:12px 0}
+dialog td,dialog th{padding:8px 4px;border-bottom:1px solid var(--edge);text-align:left}
+dialog td:last-child,dialog th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+dialog .metric{color:var(--mint)}
+.gridnum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.gridnum div{background:#202e40;padding:14px;border-radius:9px;font-size:.8rem;color:var(--muted)}
+.gridnum strong{display:block;font-size:1.25rem;margin:0 0 5px;color:var(--sun)}
+@media(max-height:805px) and (min-width:821px){
+  :root{--pad:18px;--head:60px;--timebottom:38px;--side:288px}
+  .location,.metrics,#budget,#alternative{padding:15px 18px}
+  #curve{margin:12px 0 8px}#curve svg{height:77px}
+  .actions{padding:0 18px 17px;gap:8px}.actions button{height:41px}
+  #time{min-height:74px;padding:12px 16px}
+  #legend,#mapButtons{bottom:calc(var(--timebottom) + 90px)}
+  #district{font-size:1.35rem}.scoreline strong{font-size:2.75rem}
+}
+@media(max-width:1100px){
+  :root{--side:277px;--pad:16px}.subtitle,#layers span,#layers em{display:none}
+  .location,.metrics,#budget,#alternative{padding-left:17px;padding-right:17px}
+  #layers{padding:0 12px}#tools button{padding:0 9px}
+  #time{gap:12px}.date{padding-left:12px}.date span:first-child{display:none}
+}
+@media(max-width:900px){#tools button{padding:0 6px}.group button{font-size:.8rem}nav{gap:4px}}
+@media(max-height:655px) and (min-width:821px){
+  #curve,#chartKey{display:none}#panel{max-height:calc(100% - 32px)}
+  #legend{display:none}#hint{display:none}:root{--timebottom:14px}
+}
+@media(max-width:820px){
+  :root{--head:57px;--pad:12px;--side:0px;--center:50%;--timebottom:14px}
+  header{gap:4px}.identity{gap:7px}.identity b{font-size:1.02rem;letter-spacing:.1em}#brand svg{width:26px;height:26px}
+  nav{position:static;transform:none;gap:0}nav button{font-size:.84rem;padding:0 9px}
+  #export{padding:0 8px}#export span,nav svg.ico,#hint,#scale{display:none}.header-right{gap:2px}
+  #panel{top:auto;bottom:96px;width:260px;max-height:calc(100% - 170px);border-radius:14px}
+  #panel:not(.expanded) .location{padding:12px 14px 0}
+  #collapse{display:flex;transform:rotate(180deg)}
+  #panel.expanded #collapse{transform:none}
+  #district{font-size:1.1rem;margin-top:0;padding-bottom:0}
+  .location,.metrics,#budget,#alternative{padding:14px}
+  #panel:not(.expanded) .eyebrow,#panel:not(.expanded) .metrics>*:not(.scoreline),#panel:not(.expanded) #segments,#panel:not(.expanded) .small,#panel:not(.expanded) #alternative{display:none}
+  #panel:not(.expanded) .metrics{border:0;padding:0 14px}
+  #panel:not(.expanded) .scoreline{margin:4px 0;gap:8px}
+  #panel:not(.expanded) .scoreline strong{font-size:1.65rem}
+  #panel:not(.expanded) .scoreline:before{content:"Shade";font-size:.84rem;color:#c7d5e4}
+  #panel:not(.expanded) #budget{padding:2px 14px 9px;border:none}
+  #panel:not(.expanded) #budget .labelrow{font-size:.82rem}
+  #panel:not(.expanded) .gain{font-size:.77rem}
+  .actions{padding:0 12px 12px;gap:5px}.actions button{font-size:.83rem;height:36px;min-height:35px}
+  #panel:not(.expanded) .actions .secondary{display:none}
+  .group button svg.ico{display:none}#tools button.square svg{display:block}
+  #tools{left:var(--pad);transform:none;min-height:42px;padding:4px;gap:2px}
+  #tools button{min-height:33px;padding:0 9px}
+  #layers{min-height:43px}#mapButtons{bottom:103px;width:39px}
+  #mapButtons button{min-height:37px}#mapButtons #compass{height:39px}
+  #legend{bottom:102px;right:65px}#instructions{top:62px;width:max-content;max-width:92%;padding:7px 13px}
+  #time{width:calc(100% - 24px);min-height:70px;gap:10px;padding:10px 13px}
+  #clock{min-width:66px}#clock b{font-size:.89rem}#clock span{font-size:.71rem}
+  #day{font-size:.81rem}.scrub{margin:0;font-size:.7rem}.date{padding-left:7px}
+  #play{width:32px;height:32px;min-height:32px}.ticklabels span:nth-child(2n){display:none}
+  #building{top:105px;right:12px}#toast{bottom:272px;width:max-content}
+  #compareTags b{font-size:.77rem;padding:9px 11px;top:70px}
+  dialog{padding:24px 18px}
+}
+@media(max-width:580px){
+  #legend{top:66px;left:12px;right:auto;bottom:auto;min-width:126px;padding:9px 10px}
+  #legend b,#legend span{font-size:.67rem}#instant{display:none}#legend .ramp{margin:5px 0;height:4px}
+  main:has(#instructions:not([hidden])) #legend,main:has(#compareTags:not([hidden])) #legend{display:none}
+  #help{width:29px}.header-right{gap:0}#export{padding:0 6px;min-height:33px}
+  nav button{padding:0 6px;font-size:.77rem}.identity b{font-size:.88rem}
+  #panel:not(.expanded){width:218px}.actions{padding:0 10px 10px}
+  #panel.expanded{width:min(310px,calc(100% - 24px))}
+  #time{padding:10px;gap:7px}.date{padding-left:5px}#day{padding-right:13px}
+  #tools button{font-size:.77rem;padding:0 7px}.group button.square{width:27px}
+  #tools i{margin:0 2px}#tools{gap:0}
+  #compareTags b{font-size:.73rem;padding:8px}
+}
+@media(max-width:374px){.identity b{display:none}#tools button{padding:0 5px}#layers{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ticklabels span{white-space:nowrap}
+@media(min-width:821px) and (max-width:950px){
+  .ticklabels span:nth-child(even){display:none}
+}
+@media(max-width:359px){.ticklabels span:nth-child(3){display:none}}
+@media(max-width:820px) and (max-height:460px){
+  #legend,#compass{display:none!important}
+  #mapButtons{bottom:94px}#mapButtons button{min-height:31px}
+  #panel{max-height:calc(100% - 148px);bottom:92px}
+  #panel:not(.expanded) .location{padding-top:5px}
+  #panel:not(.expanded) .scoreline{margin:0}
+  #panel:not(.expanded) #budget{padding-bottom:5px}
+  #toast{bottom:104px;max-width:43%;left:66%}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><span id="brand"></span><b>HELIOS</b><span class="subtitle">Urban Shade Lab</span></div>
+  <nav aria-label="Workspace">
+    <button id="design" class="on" data-icon="draft">Design</button>
+    <button id="compare" data-icon="compare">Compare</button>
+    <button id="method" data-icon="model">Model</button>
+  </nav>
+  <div class="header-right"><button class="square" id="help" title="How to use HELIOS" aria-label="How to use HELIOS" data-icon="help"></button>
+    <button id="export" class="outline" data-icon="save" aria-label="Export plan"><span>Export</span></button></div>
+</header>
+<main>
+  <div id="scene" aria-label="Interactive 3D district. Drag to orbit, shift-drag to pan, scroll to zoom." tabindex="0">
+    <div id="mapA" class="map"></div><div id="mapB" class="map" hidden></div>
+    <div class="edge"></div>
+  </div>
+  <aside id="panel" class="glass">
+    <div class="location">
+      <div><div class="eyebrow"><span data-icon="pin"></span>Irvine, CA <span class="smalltag">Simulated</span></div>
+      <div class="selectwrap"><select id="district" aria-label="Select a district"></select><span data-icon="chev"></span></div></div>
+      <button id="collapse" class="square" aria-label="Toggle details" data-icon="chev"></button>
+    </div>
+    <div id="stats">
+      <div class="metrics">
+        <div class="row labelrow">Pedestrian shade<button id="scoreInfo" class="tiny" aria-label="How shade is calculated" data-icon="info"></button></div>
+        <div class="scoreline"><strong id="coverage">–</strong><span id="gain" class="gain"></span></div>
+        <div class="support" id="base"></div>
+        <div id="curve" role="img" aria-label="Shade through the day"></div>
+        <div id="chartKey"></div>
+      </div>
+      <div id="budget">
+        <div class="row between"><div class="row labelrow"><span data-icon="tree"></span>Tree budget</div><div id="count"></div></div>
+        <div id="segments"></div>
+        <div class="row between small"><span id="planName"></span><button id="clear" class="textbtn" data-icon="reset">Clear trees</button></div>
+      </div>
+      <div id="alternative" hidden></div>
+      <div class="actions">
+        <button class="primary" id="optimize" data-icon="spark">Optimize with AI</button>
+        <button class="secondary" id="challenge" data-icon="trophy">Challenge AI</button>
+      </div>
+    </div>
+  </aside>
+  <div id="tools" class="glass group">
+    <button id="orbit" data-icon="orbit" title="Orbit view (V)">Explore</button>
+    <button id="plant" data-icon="plant" title="Add or remove a tree (T)">Plant</button>
+    <button id="build" data-icon="city" title="Change building massing (B)">Buildings</button>
+    <i></i>
+    <button id="undo" data-icon="undo" class="square" aria-label="Undo" title="Undo (Ctrl Z)"></button>
+    <button id="redo" data-icon="redo" class="square" aria-label="Redo" title="Redo (Ctrl Y)"></button>
+  </div>
+  <div id="compareTags" hidden><b id="leftTag" class="glass"></b><b id="rightTag" class="glass"></b><div class="seam"></div></div>
+  <button id="layers" data-icon="layers" class="glass" aria-label="Map layers"><span>Layers</span><em data-icon="chev"></em></button>
+  <div id="layerMenu" hidden class="glass pop">
+    <b>Street overlay</b>
+    <button data-layer="sun"><span class="swatch"></span>Sun exposure</button>
+    <button data-layer="demand"><span class="swatch demand"></span>Foot traffic</button>
+    <button data-layer="plain"><span class="swatch plain"></span>Base map</button>
+    <label><input id="walkers" type="checkbox" checked>Pedestrian animation</label>
+  </div>
+  <div id="instructions" class="glass" hidden></div>
+  <div id="building" class="glass pop" hidden>
+    <div class="row between"><b id="buildingTitle">Building</b><button data-icon="close" id="closeBuilding" class="tiny" aria-label="Close building controls"></button></div>
+    <label>Height <strong id="heightText"></strong></label>
+    <input id="height" type="range" min="3" max="55" step="1" aria-label="Building height">
+    <label>Move by 1 meter</label>
+    <div class="row between" id="move"><button data-move="0,-1">N</button><button data-move="0,1">S</button><button data-move="1,0">E</button><button data-move="-1,0">W</button></div>
+    <button id="restore" class="textbtn" data-icon="reset">Restore building</button>
+  </div>
+  <div id="mapButtons">
+    <button id="compass" class="glass" title="Face north" aria-label="Face north"><b id="needle"><span>N</span><svg viewBox="0 0 20 26"><path d="M10 1L17 22L10 18L3 22Z" fill="#ffca62"/><path d="M10 1L10 18L3 22Z" fill="#f6f7fb"/></svg></b></button>
+    <div class="glass">
+      <button id="plus" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+      <button id="minus" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+      <button id="top" data-icon="top" aria-label="Toggle aerial view" title="Top view / 3D"></button>
+      <button id="fit" data-icon="fit" aria-label="Reset camera" title="Reset camera (R)"></button>
+    </div>
+  </div>
+  <div id="legend" class="glass">
+    <div class="row between"><b id="legendName">Sun exposure</b><span id="instant"></span></div>
+    <div class="ramp"></div><div class="row between" id="rampText"><span>Shaded</span><span>Exposed</span></div>
+  </div>
+  <div id="time" class="glass">
+    <button id="play" aria-label="Play solar time" title="Play or pause solar time" data-icon="play"></button>
+    <div id="clock"><b></b><span></span></div>
+    <div class="scrub">
+      <div id="ticks"></div>
+      <input type="range" id="hour" min="360" max="1080" step="5" value="900" aria-label="Local solar time">
+      <div class="row between ticklabels"><span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span></div>
+    </div>
+    <div class="date"><span data-icon="calendar"></span><select aria-label="Study date" id="day"></select><span data-icon="chev"></span></div>
+  </div>
+  <div id="scale"></div>
+  <div id="hint"><span data-icon="mouse"></span>Drag to orbit <i></i> Shift + drag to pan <i></i> Scroll to zoom</div>
+  <div id="tip" hidden></div>
+  <div id="toast" hidden role="status"></div>
+</main>
+<dialog id="dialog"><form method="dialog"><button id="close" class="square" aria-label="Close" data-icon="close"></button></form><div id="content"></div></dialog>
+<script type="module">
+const __heliosModule0 = (() => {
+// Seeded, synthetic Irvine study blocks. All coordinates in metres.
+const STUDY_HOURS = Array.from({length:17},(_,i)=>9+i/2);
+const DISTRICTS = [
+  {id:142,name:"Campus Core",kind:"Mixed-use campus"},
+  {id:206,name:"Market Square",kind:"High-rise retail"},
+  {id:315,name:"Garden Walk",kind:"Low-rise residential"}
+];
+function random(seed) {
+  let n=seed>>>0;
+  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+}
+function district(seed=142) {
+  const rng=random(seed);
+  const buildings=[],trees=[],candidates=[],samples=[],routes=[],parks=[];
+  const zone=seed===142?0:seed===206?1:seed===315?2:seed%3;
+  const parkCell=zone===1?[0,1]:zone===2?[-1,0]:[0,0];
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+    const cx=a*64,cz=b*64;
+    if((a===parkCell[0]&&b===parkCell[1])||(zone===2&&a===1&&b===-1)){
+      parks.push({x:cx,z:cz});
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+        if(!i||!j||rng()<.13)continue;
+        trees.push({x:cx+i*8+rng()*2-1,z:cz+j*8+rng()*2-1,r:2.5+rng()*1.4,y:4+rng()*1.5});
+      }
+      continue;
+    }
+    const high=(b<0?1.14:.86)*[1,1.38,.62][zone];
+    const dir=rng()<.5;
+    for(const i of [-1,1]){
+      const joined=rng()<.43;
+      for(const j of (joined?[0]:[-1,1])){
+        const width=13+Math.floor(rng()*6), depth=joined?31+Math.floor(rng()*9):13+Math.floor(rng()*6);
+        const h=Math.max(6,Math.round((7+Math.pow(rng(),1.45)*29)*high/3)*3);
+        const x=cx+(dir?i:j)*10.5,z=cz+(dir?j:i)*10.5;
+        buildings.push({x,z,w:dir?width:depth,d:dir?depth:width,h,style:Math.floor(rng()*5),key:buildings.length});
+      }
+    }
+    for(const i of [-1,1])for(const j of [-1,1]){
+      if(rng()<.58)trees.push({x:cx+i*20.8,z:cz+j*20.8,r:2.1+1.7*rng(),y:4.2+rng()});
+    }
+  }
+  // Two pedestrian axes along each primary street. Separate segments
+  // preserve the crosswalks while allowing demand to vary by block.
+  for(const vertical of [true,false]){
+    const point=(p,q)=>vertical?{x:p,z:q}:{x:q,z:p};
+    for(const road of [-96,-32,32,96])for(const side of [-1,1]){
+      const inner=Math.abs(road)<90;
+      if(!inner&&Math.sign(road)===side)continue;
+      const lane=road+side*8;
+      const axisDemand=(inner?1.25:.72)*(.65+rng()*.85);
+      const route={vertical,lane,road,side,from:-100,to:100,start:samples.length};
+      for(let i=0;i<3;i++){
+        const center=64*(i-1);
+        const demand=axisDemand*(.55+rng()*1.22);
+        for(let step=-32;step<32;step+=2){
+          samples.push({...point(lane,center+step+1),weight:demand});
+        }
+        for(const shift of [-15,0,15]){
+          const position=point(road+side*6.6,center+shift);
+          const r=4.1+rng()*.85;
+          if(rng()<.14)trees.push({...position,r:r*.86,y:5.7});
+          else candidates.push({...position,r,y:r+2.45});
+        }
+      }
+      route.end=samples.length;
+      routes.push(route);
+    }
+  }
+  return {seed,buildings,trees,candidates,samples,routes,parks};
+}
+
+
+return {STUDY_HOURS: STUDY_HOURS, DISTRICTS: DISTRICTS, random: random, district: district};
+})();
+const __heliosModule1 = (() => {
+/**
+ * HELIOS direct-beam geometry. Coordinates in metres: +x east, +y up, +z south.
+ * Hour values are local apparent solar time, independent of civil time zones.
+ */
+const RAD = Math.PI / 180;
+const SIN_LAT = Math.sin(33.64 * RAD), COS_LAT = Math.cos(33.64 * RAD);
+const HORIZON = 1e-9;
+const EPS = 1e-10;
+
+/** Unit direction from the ground towards the sun. Angles in degrees. */
+function sun(day, hour) {
+  if (!Number.isInteger(day) || day < 1 || day > 365 ||
+      !Number.isFinite(hour) || hour < 0 || hour > 24) {
+    throw new RangeError('Expected day of year 1–365 and solar hour 0–24');
+  }
+  // NOAA GML, General Solar Position Calculations, fractional-year approximation.
+  const g = 2 * Math.PI / 365 * (day - 1 + (hour - 12) / 24);
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+            - 0.006758 * Math.cos(2*g) + 0.000907 * Math.sin(2*g)
+            - 0.002697 * Math.cos(3*g) + 0.001480 * Math.sin(3*g);
+  const ha = (hour - 12) * 15 * RAD;
+  const c = Math.cos(dec) * Math.cos(ha), s = Math.sin(dec);
+  const x = -Math.cos(dec) * Math.sin(ha);
+  const y = SIN_LAT * s + COS_LAT * c;
+  const z = SIN_LAT * c - COS_LAT * s;
+  return {
+    x, y, z,
+    altitude: Math.asin(y) / RAD,
+    azimuth: (Math.atan2(x, -z) / RAD + 360) % 360
+  };
+}
+
+// A projected box is its footprint swept by the roof displacement. Its only
+// separating axes are east, south and the normal to that displacement.
+function projectBox(b, s) {
+  const dx = -b.h * s.x / s.y, dz = -b.h * s.z / s.y;
+  return {
+    x: b.x + dx/2, z: b.z + dz/2,
+    ex: (b.w + Math.abs(dx))/2 + EPS, ez: (b.d + Math.abs(dz))/2 + EPS,
+    limit: (b.w * Math.abs(s.z) + b.d * Math.abs(s.x))/2 + EPS
+  };
+}
+
+// A sphere casts an ellipse. The along-sun semiaxis is r/s.y, the other is r.
+function projectCrown(t, s) {
+  const a = s.x / s.y, b = s.z / s.y;
+  return {
+    x: t.x - t.y * a, z: t.z - t.y * b,
+    ex: t.r * Math.sqrt(1 + a*a) + EPS, ez: t.r * Math.sqrt(1 + b*b) + EPS,
+    r2: t.r * t.r + EPS
+  };
+}
+
+function containsBox(p, s, x, z) {
+  const dx = x - p.x, dz = z - p.z;
+  return Math.abs(dx) <= p.ex && Math.abs(dz) <= p.ez &&
+    Math.abs(dx * s.z - dz * s.x) <= p.limit;
+}
+
+function containsCrown(p, s, x, z) {
+  const dx = x - p.x, dz = z - p.z;
+  if (Math.abs(dx) > p.ex || Math.abs(dz) > p.ez) return false;
+  // Squared length perpendicular to the sun ray, without subtracting
+  // two nearly equal squared lengths at low sun angles.
+  const cross = dx * s.z - dz * s.x;
+  return cross*cross + s.y*s.y * (dx*dx + dz*dz) <= p.r2;
+}
+
+/** Query a ground point. Night has no incident direct light to intercept. */
+function isShaded(scene, day, hour, ids, x, z) {
+  const s = sun(day, hour);
+  if (s.y <= HORIZON) return false;
+  for (const b of scene.buildings ?? []) if (containsBox(projectBox(b, s), s, x, z)) return true;
+  for (const t of scene.trees ?? []) if (containsCrown(projectCrown(t, s), s, x, z)) return true;
+  for (const id of ids ?? []) if (containsCrown(projectCrown(scene.candidates[id], s), s, x, z)) return true;
+  return false;
+}
+
+function lowerBound(xs, target) {
+  let lo = 0, hi = xs.length;
+  while (lo < hi) {
+    const m = (lo + hi) >>> 1;
+    if (xs[m] < target) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+
+/**
+ * Index ground samples in one dimension to avoid testing every object against
+ * every sample. The return order is always time-major, then original sample ID.
+ * Each candidate stores only its incremental hits relative to existing shade.
+ */
+function buildStudy(scene, day, hours) {
+  const { buildings = [], trees = [], candidates = [], samples = [] } = scene;
+  const times = Array.from(hours);
+  const n = samples.length;
+  const base = new Uint8Array(n * times.length);
+  const weights = new Float64Array(base.length);
+  const hits = candidates.map(() => []);
+  const order = Array.from({length: n}, (_, i) => i).sort((a, b) => samples[a].x - samples[b].x);
+  const xs = Float64Array.from(order, i => samples[i].x);
+  const zs = Float64Array.from(order, i => samples[i].z);
+  const demand = Float64Array.from(samples, p => p.weight ?? 1);
+  if (demand.some(w => !Number.isFinite(w) || w < 0)) {
+    throw new RangeError('Pedestrian weights must be finite and nonnegative');
+  }
+  let total = 0, shaded = 0;
+  for (let k = 0; k < times.length; k++) {
+    const s = sun(day, times[k]);
+    if (s.y <= HORIZON) continue;
+    const offset = k * n;
+    weights.set(demand, offset);
+    for (const b of buildings) {
+      const p = projectBox(b, s);
+      for (let j = lowerBound(xs, p.x - p.ex); j < n && xs[j] <= p.x + p.ex; j++) {
+        if (containsBox(p, s, xs[j], zs[j])) base[offset + order[j]] = 1;
+      }
+    }
+    for (let i = 0; i < trees.length + candidates.length; i++) {
+      const id = i - trees.length;
+      const p = projectCrown(id < 0 ? trees[i] : candidates[id], s);
+      for (let j = lowerBound(xs, p.x - p.ex); j < n && xs[j] <= p.x + p.ex; j++) {
+        const index = offset + order[j];
+        if (base[index] || !containsCrown(p, s, xs[j], zs[j])) continue;
+        if (id < 0) base[index] = 1;
+        else hits[id].push(index);
+      }
+    }
+    for (let j = offset; j < offset + n; j++) {
+      total += weights[j];
+      if (base[j]) shaded += weights[j];
+    }
+  }
+  return {
+    day, hours: times, sampleCount: n, base, weights, total,
+    baseline: total > 0 ? shaded / total : 0,
+    hits: hits.map(a => Uint32Array.from(a).sort())
+  };
+}
+
+/** Union prevents double counting, even if IDs are repeated or crowns overlap. */
+function evaluate(study, ids = []) {
+  const { base, hits, weights, total, baseline } = study;
+  const mask = base.slice();
+  for (const id of ids) {
+    if (!Number.isInteger(id) || id < 0 || id >= hits.length) throw new RangeError('Unknown planting site');
+    const additions = hits[id];
+    for (let j = 0; j < additions.length; j++) mask[additions[j]] = 1;
+  }
+  let shaded = 0;
+  for (let i = 0; i < mask.length; i++) if (mask[i]) shaded += weights[i];
+  return { coverage: total > 0 ? shaded / total : 0, baseline, mask };
+}
+
+// Convex hull of the box's four ground and four projected roof corners.
+function boxOutline(b, s) {
+  const points = [];
+  for (const x of [b.x - b.w/2, b.x + b.w/2]) {
+    for (const z of [b.z - b.d/2, b.z + b.d/2]) {
+      points.push([x, z], [x - b.h * s.x / s.y, z - b.h * s.z / s.y]);
+    }
+  }
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  function chain(vertices) {
+    const out = [];
+    for (const p of vertices) {
+      while (out.length >= 2) {
+        const a = out[out.length - 2], b = out[out.length - 1];
+        if ((b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]) > EPS) break;
+        out.pop();
+      }
+      out.push(p);
+    }
+    out.pop();
+    return out;
+  }
+  return chain(points).concat(chain(points.reverse()));
+}
+
+const circle = Array.from({length: 64}, (_, i) => [Math.cos(i*Math.PI/32), Math.sin(i*Math.PI/32)]);
+
+/** One convex [x,z][] per object, ordered buildings, existing, then selected.
+ * The display uses a 64-sided approximation. Scores use continuous ellipses. */
+function groundShadows(scene, day, hour, ids = []) {
+  const s = sun(day, hour);
+  if (s.y <= HORIZON) return [];
+  const outlines = (scene.buildings ?? []).map(b => boxOutline(b, s));
+  const norm = Math.hypot(s.x, s.z);
+  const ux = norm ? s.x/norm : 1, uz = norm ? s.z/norm : 0;
+  function addCrown(t) {
+    const p = projectCrown(t, s);
+    outlines.push(circle.map(([a,b]) => [
+      p.x + t.r * (ux*a/s.y - uz*b),
+      p.z + t.r * (uz*a/s.y + ux*b)
+    ]));
+  }
+  for (const t of scene.trees ?? []) addCrown(t);
+  for (const id of ids) addCrown(scene.candidates[id]);
+  return outlines;
+}
+
+
+return {sun: sun, isShaded: isShaded, buildStudy: buildStudy, evaluate: evaluate, groundShadows: groundShadows};
+})();
+const __heliosModule2 = (() => {
+// Generated by research/train.mjs from simulated districts. Do not edit.
+const benchmark = {"trainDistricts":96,"testDistricts":24,"trainingSites":8903,"testSites":2200,"budget":20,"treeCount":48,"depth":3,"maePP":0.0203865,"rmsePP":0.03046,"coarseMaePP":0.0243512,"baselinePct":36.5075288,"randomPP":5.3135405,"demandPP":8.4944963,"demandSearchPP":10.8119467,"coarseSearchPP":11.7356298,"predictedTopPP":11.6471392,"hybridPP":11.7359451,"greedyPP":11.7359451,"fullSearchPP":11.7359451,"recallPct":100,"coarseRecallPct":100,"demandRecallPct":72.2916667};
+const model = {
+  bias: 0.002651478986592432,
+  trees: [
+    [1,0.003631260358498966,[1,0.0017115360480111424,[1,0.0008319145669842641,-0.00030455421368702024,-0.00017977512941171536],[1,0.0026370370875044113,-0.00006367279493416299,0.000058914317227055183]],[1,0.006085833824603289,[1,0.004660198944558525,0.00019820123934219627,0.0003600840092361399],[1,0.008212122367672957,0.0005846041453643259,0.0009012428318246558]]],
+    [1,0.0033852596118742447,[1,0.001493971780651998,[1,0.0005759040295637658,-0.0002803785681328923,-0.0001818912829217077],[1,0.0023926456506131494,-0.00008134625531710946,0.000023822718193162337]],[1,0.005761187363496968,[1,0.004335212675930723,0.00013690602528793343,0.00027063123423650917],[1,0.007543811995610808,0.00045753596131197416,0.0007223743772757294]]],
+    [1,0.003269873791933467,[1,0.001273385896108415,[1,0.00042459006953555746,-0.00025200399777943616,-0.0001795600429249893],[1,0.002176439970365697,-0.0000919283729727512,0.000004914473093852922]],[1,0.005562616632451025,[1,0.004246717425100982,0.00010950705916115729,0.00022416970845330815],[1,0.007352190771739767,0.00038104193215734116,0.0006163242188012324]]],
+    [1,0.003729003014961414,[1,0.001856060858911061,[1,0.0009608618306528136,-0.00019808735095484331,-0.00010637637246085837],[1,0.0028896288743014606,-0.000026409129619162392,0.00005720666524985688]],[1,0.0064249201669654005,[1,0.005044036755126513,0.00014785687093340618,0.0002718258158997662],[1,0.00898808702732564,0.00041971217682629106,0.0006790314588605647]]],
+    [1,0.003827068739288833,[1,0.001796318113757962,[1,0.0009608618306528136,-0.00017233599533071598,-0.00009430607610337732],[1,0.0027711832271498866,-0.000029190993859390395,0.000046857318507056316]],[1,0.0064249201669654005,[1,0.005167972773665119,0.00013765062230729525,0.0002438152438174704],[1,0.009329035646601905,0.00037362262644740366,0.0006453936772896989]]],
+    [1,0.0034727381324256065,[1,0.0013601995947806426,[1,0.00037600254539852865,-0.00017314402787698457,-0.00011442547120701337],[1,0.002314709300986036,-0.00005395130186795471,0.000014845405550200848]],[1,0.005928518232086677,[1,0.004573727305125029,0.00008803588792329207,0.000174378579286358],[1,0.008561513177237582,0.00028649464359065797,0.0004954866014475321]]],
+    [1,0.003189651861008161,[1,0.0012219240914373925,[10,0.0003219377989987223,-0.00015540113273306897,-0.00010716679750780876],[0,0.0025318812714372804,-0.00006089885553204041,-0.000004307654455665886]],[1,0.0054162313578656265,[1,0.0041325921667838056,0.000057008326758474045,0.00012251271328997913],[1,0.007211312341363916,0.0002062082506168803,0.00035788200855935365]]],
+    [1,0.0030423061819729418,[1,0.0011876628144188697,[1,0.00020938207387595034,-0.00013563843653523476,-0.00009435047555793192],[1,0.002080161691262282,-0.00005184700365760831,-0.000004257779051834291]],[1,0.0052291464033801275,[1,0.003947657403541012,0.00004235222532860778,0.00009570089577182829],[1,0.007940097182091349,0.00018809804335576547,0.00035218978338777835]]],
+    [1,0.0030423061819729418,[1,0.0015640545020764469,[6,0.0006886793958589346,-0.00010401347818663671,-0.00006084731750026295],[0,0.00286694076176311,-0.00003441926819724316,0.000004487009269026312]],[1,0.0062117944846022555,[1,0.004448518411358909,0.00004589210116639827,0.00011472596724305538],[1,0.009329035646601905,0.0002078966805703254,0.00040476990810073185]]],
+    [1,0.003915914730185209,[1,0.001952458889722029,[1,0.0006904497320282622,-0.00009452522025277805,-0.000049877661065268556],[0,0.002968750083726241,-0.000020703601918161792,0.000021263214585457503]],[1,0.006907866690404945,[1,0.005044036755126513,0.0000687547688750934,0.0001216742194381303],[1,0.010139771526932025,0.00021435324269809773,0.00043225713334944246]]],
+    [1,0.0029530265968393974,[1,0.0011063880028169292,[10,0.0001955084504998941,-0.00009411101438731638,-0.0000645295834495373],[0,0.0022662544885894524,-0.000043621451572106126,-0.000007641540507523222]],[1,0.005761187363496968,[1,0.0041325921667838056,0.000029573694638248157,0.0000739412868179076],[1,0.008561513177237582,0.00013944223257578804,0.0002642377933199875]]],
+    [1,0.003269873791933467,[1,0.0016371216350543867,[6,0.001087527155004759,-0.00006946126782341812,-0.000037875860722923123],[6,0.006497433731588982,-0.00001091272303712194,0.00004131169633076441]],[1,0.006907866690404945,[1,0.004772789677925233,0.000037047167810833994,0.00008775117804267778],[1,0.010139771526932025,0.000163912156228006,0.0003417127928824167]]],
+    [1,0.003865632056851599,[1,0.0019157181701330668,[6,0.0010044026394664994,-0.00006043078745183765,-0.00003012697113211447],[5,0.0005319570110490267,-0.000016544584053599205,0.00001632036677427367]],[1,0.006907866690404945,[1,0.0052291464033801275,0.000046422903149857646,0.00008366953253762896],[1,0.010139771526932025,0.0001426035759183652,0.00029729012980770253]]],
+    [1,0.0028896288743014606,[6,0.001087527155004759,[7,0.0013530893421471776,-0.00005547918586618103,-0.000004164504077155026],[6,0.005053690422940772,-0.000021699607130315765,0.00001465124325844576]],[1,0.006727269841319927,[0,0.004863458716611499,0.000016569798887483676,0.00005606961359511496],[1,0.010139771526932025,0.00012136257637030197,0.0002586424129327012]]],
+    [1,0.0027072678761243148,[0,0.0017223951040928874,[6,0.0019705152998910186,-0.00005275480950796322,-0.000028928054431427893],[1,0.00042459006953555746,-0.00004657138782538698,-0.000010897030330222558]],[1,0.0052291464033801275,[7,0.006000066408003894,0.0000310336513362505,-0.000007105339502046106],[1,0.008212122367672957,0.00007308664747629991,0.0001517203861277196]]],
+    [1,0.003947657403541012,[1,0.0020282262002469698,[1,0.0005325040675080298,-0.000045443435361661074,-0.00002257935828763282],[5,0.0005319570110490267,-0.000012894217257698355,0.000013793352070361361]],[1,0.007211312341363916,[8,0.0014056246207685647,0.000001339719712467557,0.0000493834153390378],[0,0.009550703734706633,0.00008703523716270585,0.00015792375624923424]]],
+    [1,0.003662753945743843,[0,0.002084088476118697,[6,0.0008029462332174176,-0.00004292178192784406,-0.00002288453420901484],[5,0.0014581090528666607,-0.000013583790300315241,0.000009912308751522471]],[8,0.0066257588611472185,[7,0.007036447746711786,0.00003651181497974759,-0.0000020298718647340517],[0,0.010715109128940303,0.00007184072859960726,0.00015544428762549628]]],
+    [1,0.0025705108111563173,[6,0.0032637196690714124,[8,0.001725710391170676,-0.000030177314796736237,-0.000010038703481486508],[7,0.0036322263818449863,0.000006923464947208897,-0.000020283303069202562]],[0,0.005813895301816849,[5,0.0008238319261528004,-0.000012027046859527265,0.000016985424493801764],[8,0.008739151703908831,0.00004299342722474627,0.00009872536390285571]]],
+    [1,0.004535817481869089,[6,0.0012762602977575142,[7,0.0009795775940165076,-0.00003135391048055546,-0.0000042522643375583765],[5,0.0001322433489757523,-0.00001712614994396162,0.0000074435747090742965]],[1,0.007801974712185889,[7,0.009937691132846994,0.000039995758615467346,-0.000023257490264683296],[4,0.018171442890693064,0.00007627316880788822,0.0001874928243750292]]],
+    [1,0.0025705108111563173,[0,0.0016087101649020171,[6,0.0020894715890614445,-0.000029332008766063165,-0.000016789963436281103],[6,0.005405016016493711,-0.00001106824977253936,0.000018193505220423457]],[0,0.006855581505267083,[7,0.006000066408003894,0.0000153690544575827,-0.000010992057454357367],[8,0.0018689296280418504,0.0000011720675425557965,0.0000577298351663604]]],
+    [1,0.004089434947887248,[0,0.0022662544885894524,[6,0.00236829172851106,-0.000024208693086757758,-0.000009506368868530298],[6,0.008904564853434058,-0.0000015646440210699164,0.000051850301953950064]],[8,0.00942352092557472,[1,0.007352190771739767,0.000020814142394864838,0.000056452276306788404],[0,0.011402917924397488,0.00006618085968795125,0.00016393724965976466]]],
+    [0,0.004505634499176097,[5,0.001151152408246653,[6,0.001843304184862875,-0.000024507138270764763,-0.000009736082263837763],[8,0.0021566609648901026,-0.000004518285484279749,0.000010604618160318986]],[8,0.00125513252317455,[6,0.0094414507809597,-0.000011894082542144196,0.000043908919770137515],[8,0.012478797454549734,0.00002817231910833886,0.00013159559712771184]]],
+    [8,0.005002912088471415,[5,0.0014216115513469147,[6,0.009147783075380342,-0.00001385199999609668,0.000034944261726644836],[8,0.0020019947293575396,-0.0000024851447034991512,0.000015101878057175005]],[5,0.006596108349424175,[6,0.0016822429725769892,-0.000013257665410630068,0.00002343419552068228],[0,0.011402917924397488,0.00004227309624346415,0.00014206107071782845]]],
+    [0,0.0034565811823267525,[6,0.0009206122834955756,[9,0.0056286613225632375,-0.00001754977290082894,-0.000058272912003014436],[5,0,-0.000013436927379054297,-0.0000011132265148380358]],[8,0.006318361889543994,[5,0.000032549950943957994,-0.000008025209353250158,0.00001145577932324462],[8,0.012478797454549734,0.000029149326021217437,0.00010709282640269565]]],
+    [0,0.004505634499176097,[6,0.001087527155004759,[3,0.00404639874886738,-0.000013579898585861163,-0.00005005288642937324],[6,0.007282266255067962,-0.000003595916274718665,0.000028065899365267735]],[8,0.00125513252317455,[14,0.5437620880525509,-0.000012416285469705645,0.000022737937060777917],[4,0.016744039278612115,0.000019336120892030577,0.00008048793660787293]]],
+    [5,0.0014581090528666607,[6,0.008904564853434058,[9,0.004678183963664193,-0.000008145272647473687,-0.00003157608159835567],[7,0.01041878606349776,0.00003134226444118053,-0.00003977677224549577]],[8,0.002081610722735767,[7,0.0069400354475122866,3.6464471782535867e-7,-0.000044130581584854256],[9,0.002219895031949805,0.00004454763544655266,0.000011444694755486034]]],
+    [8,0.005002912088471415,[6,0.007282266255067962,[1,0.00007818722120497489,-0.000019763218895870112,-0.000003476207296697573],[7,0.008419286838865102,0.000031943110865640414,-0.000028578562813486096]],[8,0.011327564220673363,[0,0.0065679767262049995,0.000005629092889838266,0.000024253494357912987],[2,0.007135530664333748,0.000045067467668831775,0.00011705916422347967]]],
+    [0,0.0034565811823267525,[3,0.006127354437488818,[5,0.0010487522643031846,-0.000009500779570550288,-5.087998042607534e-7],-0.00006657270990087119],[5,0.009207795683038558,[6,0.010088851531385681,0.000004427148387953736,0.0000315855548187195],[9,0.015754133539877875,0.00003113666023401109,0.00010444787879875227]]],
+    [8,0.0027790152182768945,[6,0.004696810899984845,[3,0.006127354437488818,-0.000007277671449828666,-0.00007186122979068287],[7,0.006468936446197191,0.000013471534127084267,-0.00002543755156123197]],[0,0.006926455877557157,[14,0.5437620880525509,0.000025213031490595448,0.0000013445491405134247],[7,0.004705352261006422,0.000004899938662997869,0.000029769968127405994]]],
+    [5,0.0014216115513469147,[9,0.004678183963664193,[10,0.00011633991512556112,-0.000015416794727760244,-0.000002779566007824557],[6,0.002024667454469711,-0.000038386110856344423,0.000011171147230386854]],[0,0.005222280350942953,[14,0.8349322047112763,0.0000042733770937409245,-0.000004403913042107971],[0,0.011402917924397488,0.000013281278359765309,0.0000610762690822401]]],
+    [8,0.002120302243311821,[6,0.00715779005103544,[1,0.00341364057459189,-0.0000051546099341849755,-0.000028281512020508358],[7,0.008419286838865102,0.000024175782674550358,-0.0000412406577495304]],[5,0.0021789111651403484,[9,0.00641114760868094,1.062808654168998e-7,-0.00002808033435352584],[9,0.002219895031949805,0.000034049169696972314,0.0000072505898415105385]]],
+    [5,0.0014216115513469147,[9,0.004678183963664193,[1,0.0001301517701625238,-0.000012055875644646175,-0.0000019065296819977757],[7,0.0016522663039258598,-0.00003237634436042093,0.000010008338649285897]],[0,0.0078115585392526206,[14,0.8349322047112763,0.000006401408555231614,-0.0000037601733065124096],[8,0.001905522068738144,-0.000003573230061128839,0.00002709806810218835]]],
+    [8,0.0027790152182768945,[6,0.009726247843456942,[11,0.33295987966409907,-1.7767700060099598e-10,-0.000007696584211433886],[7,0.007678583550879114,0.00003564336131183051,-0.00001236493826736948]],[8,0.012478797454549734,[5,0.0008238319261528004,-0.0000025445708409293394,0.000008692197274319844],0.000060678188290931855]],
+    [6,0.002624695597013935,[3,0.0056310412297370565,[8,0.0010173727742597825,-0.000007796404974969154,0.000001026975044693405],[12,4.512182583590038,-0.000013789538361339901,-0.00007426956850666414]],[5,0,[8,0.00009745879877472387,0.0000028018737920757625,-0.000009454617793610509],[14,0.8349322047112763,0.000011246938699408736,-0.000002714488602327345]]],
+    [8,0.001905522068738144,[6,0.009726247843456942,[5,0.005572017351661676,-0.000003083000274604524,-0.000024229876095050694],[7,0.007678583550879114,0.000033529962334232135,-0.000020578389422779663]],[14,0.5437620880525509,[4,0.006971312459048368,0.000010334198446268471,0.00004104135750852947],[0,0.010715109128940303,0.0000010439315916797336,0.00007418074596790776]]],
+    [6,0.004490654568114356,[8,0.002270698463015714,[7,0.007995206200155392,-0.000004756746612964684,0.000042043532968946636],[14,0.5437620880525509,0.000022270824448723045,-5.083278056319281e-7]],[9,0.017467493520802593,[7,0.006839870174777057,0.00000769542338241525,-0.000007082763313777569],[7,0.00676360829384114,0.000023846997421903763,0.00008284648621263753]]],
+    [5,0.001151152408246653,[9,0.0030072878607118637,[5,0.000032549950943957994,-0.000004302596109176318,0.000002430791178582482],[7,0.0013243630900590807,-0.000023995385884205103,0.000010678911059145856]],[6,0.007282266255067962,[8,0.001170168696428249,-0.00000328405118676809,0.0000048048425707557315],[9,0.009158369257544055,0.000012778947204795368,0.00008115726887876754]]],
+    [8,0.011327564220673363,[0,0.0016087101649020171,[3,0.0029373219278510717,-0.0000043416718261594315,-0.000016763725029104664],[7,0.012829330803210545,0.0000013523676635050833,-0.00004012384753327297]],[11,0.2941204334448187,0.00007094657518488805,[0,0.0091121962733875,0.00003580200066872117,-0.0000037084138638361477]]],
+    [5,0.009207795683038558,[2,0.009537338552637461,[6,0.010088851531385681,-7.09016547210765e-7,0.000017400099783654493],-0.00005094697675531291],[10,0.002797538687374448,[8,0.006857206053257827,0.000003739666057732472,-0.00002668552875421106],[8,0.009048622388297643,0.000022268107136414375,0.00006553070512866092]]],
+    [11,0.31378969596568884,[14,0.8349322047112763,[4,0.006924691784119525,0.0000024954094398939297,0.000014566203706995398],[8,0.008739151703908831,-0.00000667169981577112,0.00000962286674722529]],[8,0.005002912088471415,[7,0.005928389639351617,-0.0000018211895953437758,-0.000019953662100187048],[9,0.0033667349519066825,0.000023462901305833234,-5.592714698038337e-7]]],
+    [6,0.002624695597013935,[3,0.004436492786600922,[9,0.010679045376743126,-0.0000013582188878545518,-0.00002594571178251454],[14,0.5437620880525509,0.000029634939923734416,-0.000038918623868537006]],[5,0,[2,0.00844167214939645,-0.000004308168195748734,-0.00003653776646811534],[14,0.8349322047112763,0.000008017403113315734,-0.000002692862769842665]]],
+    [5,0.009207795683038558,[2,0.009537338552637461,[6,0.011451039184505917,-4.779811600930255e-7,0.000019675854627421495],-0.00004365135810747503],[10,0.002797538687374448,[6,0.006172578598835871,-0.000023543326945560894,0.0000067114213310805336],[8,0.009048622388297643,0.000017976504231379126,0.00005579618547213401]]],
+    [7,0.012829330803210545,[6,0.010969137472714177,[11,0.31378969596568884,0.0000026936467512993963,-0.0000019969857763981493],[5,0.006596108349424175,0.000012904281577810034,0.00007143650021930982]],-0.00003664159487643619],
+    [5,0.001151152408246653,[9,0.006269632885429265,[1,0.000043949832379132264,-0.000008021725655928013,-7.841971874493791e-7],[7,0.002677957570778854,-0.00003706987263935383,0.000010857116515920843]],[14,0.8349322047112763,[4,0.007747208183568034,0.000001243016648754366,0.00001239046023764203],[8,0.00021308964264513792,-0.000010438722105454986,5.1815606890862256e-8]]],
+    [7,0.009937691132846994,[6,0.008684417800568502,[0,0.01195944758048452,-5.268974080196967e-7,0.00004999134878811584],[12,4.647347727348096,0.00002847026823457956,0.0000017617150004026953]],[6,0.006172578598835871,0.000026208622382026508,[1,0.008212122367672957,-0.00003545484279729741,0.000017474605862174126]]],
+    [9,0.019083876608530188,[7,0.012829330803210545,[6,0.011451039184505917,-2.6679223556925974e-7,0.000019802223198940187],-0.00003129582740194949],0.00003156155079656243],
+    [0,0.0016087101649020171,[3,0.0027280928748085096,[6,0.004311121726658019,-0.0000031246772714071642,0.000012633286372909384],[9,0.0030072878607118637,-0.00000699153567280877,-0.00003693696505361117]],[11,0.31378969596568884,[14,0.8349322047112763,0.000006405880006401202,-0.0000043333740077374906],[7,0.007365119833536303,1.0584732613245032e-7,-0.000014199590912638339]]],
+    [8,0.012478797454549734,[7,0.009937691132846994,[6,0.008684417800568502,-4.1380295455018314e-7,0.000014057739182360453],[4,0.004838251368751366,0.00001864609885179678,-0.000023807740414693807]],0.000029721192707067645],
+  ]
+};
+
+
+return {benchmark: benchmark, model: model};
+})();
+const __heliosModule3 = (() => {
+const {sun: sun} = __heliosModule1;
+const {model: model} = __heliosModule2;
+/**
+ * HELIOS planting optimizer. Scores are fractions in [0, 1].
+ *
+ * Stage 1 predicts a tree's standalone improvement with a compact regression
+ * ensemble. Stage 2 uses only the exact, simulated sample hits when deciding
+ * between shortlisted trees. No predicted scores are summed to report shade.
+ */
+
+
+
+const featureNames = [
+  'softPotential', 'softExposed', 'nearDemand', 'nearExposed', 'wideExposed',
+  'early', 'midMorning', 'midday', 'midAfternoon', 'late', 'variability',
+  'nearestOverRadius', 'radius', 'heightOverRadius', 'noonSine',
+];
+
+/**
+ * Five coarse, soft footprints summarize a site without reading any candidate
+ * hit lists. A 17-step target is available only in training and verification.
+ * This intentionally shares the existing district's daylight mask with the
+ * physical scorer. Demand close to an already shaded path is less useful.
+ */
+function siteFeatures(scene, day, { base, weights, hours, total }) {
+  const samples = scene.samples;
+  const n = samples.length;
+  if (!n || !hours.length || !(total > 0)) {
+    return scene.candidates.map(() => featureNames.map(() => 0));
+  }
+  const demand = new Float64Array(n);
+  const exposed = new Float64Array(n);
+  for (let t = 0, k = 0; t < hours.length; t++) {
+    for (let j = 0; j < n; j++, k++) {
+      demand[j] += weights[k];
+      if (!base[k]) exposed[j] += weights[k];
+    }
+  }
+  const anchors = Array.from({ length: 5 }, (_, i) => {
+    const t = Math.floor(((i + 0.5) * hours.length) / 5);
+    return { offset: t * n, ...sun(day, hours[t]) };
+  });
+  let anchorWeight = 0;
+  for (const a of anchors) {
+    for (let j = 0; j < n; j++) anchorWeight += weights[a.offset + j];
+  }
+  const normalizer = anchorWeight ? 1 / anchorWeight : 0;
+  const noonSine = sun(day, 12).y;
+  return scene.candidates.map(site => {
+    const { x, z, r, y } = site;
+    const r2 = r * r;
+    let demandNear = 0, exposedNear = 0, exposedWide = 0, nearest = Infinity;
+    for (let j = 0; j < n; j++) {
+      const dx = samples[j].x - x, dz = samples[j].z - z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < nearest) nearest = d2;
+      if (d2 <= r2) {
+        demandNear += demand[j];
+        exposedNear += exposed[j];
+      }
+      if (d2 <= 4 * r2) exposedWide += exposed[j];
+    }
+    let potential = 0, available = 0, squared = 0;
+    const bins = [];
+    for (const a of anchors) {
+      let bin = 0;
+      if (a.y > 0) {
+        const cx = x - y * a.x / a.y;
+        const cz = z - y * a.z / a.y;
+        // Ray-distance kernel with soft shoulders from 0.55 to 1.45 r².
+        // A circumscribing box avoids unnecessary work at distant samples.
+        const reach = 1.21 * r / a.y;
+        for (let j = 0; j < n; j++) {
+          const dx = samples[j].x - cx, dz = samples[j].z - cz;
+          if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+          const along = dx * a.x + dz * a.z;
+          const q = (dx * dx + dz * dz - along * along) / r2;
+          if (q >= 1.45) continue;
+          const k = a.offset + j;
+          const contribution = weights[k] * Math.min(1, (1.45 - q) / 0.9);
+          potential += contribution;
+          if (!base[k]) bin += contribution;
+        }
+      }
+      bin *= 5 * normalizer;
+      bins.push(bin);
+      available += bin / 5;
+      squared += bin * bin / 5;
+    }
+    return [
+      potential * normalizer, available, demandNear / total, exposedNear / total,
+      exposedWide / total, ...bins, Math.sqrt(Math.max(0, squared - available ** 2)),
+      Math.sqrt(nearest) / r, r, y / r, noonSine,
+    ];
+  });
+}
+
+// Tree encoding: a leaf is a number. Internal nodes are [column, cut, left, right].
+function treeValue(tree, row) {
+  let node = tree;
+  while (typeof node !== 'number') {
+    node = row[node[0]] <= node[1] ? node[2] : node[3];
+  }
+  return node;
+}
+
+function predict(row, ensemble = model) {
+  let value = ensemble.bias;
+  for (const tree of ensemble.trees) value += treeValue(tree, row);
+  return Math.min(1, Math.max(0, value));
+}
+
+function rank(scores) {
+  return scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a] || a - b);
+}
+
+function constraints(study, budget, locked) {
+  if (!Number.isInteger(budget) || budget < 0) throw new RangeError('Invalid tree budget');
+  const size = study.hits.length;
+  const chosen = [...new Set(locked)];
+  if (chosen.some(i => !Number.isInteger(i) || i < 0 || i >= size)) {
+    throw new RangeError('Unknown locked tree');
+  }
+  if (chosen.length > budget) throw new RangeError('Locked trees exceed the budget');
+  return { count: Math.min(size, budget), chosen };
+}
+
+/** Exact marginal-gain greedy over a specified pool, optionally followed by swaps. */
+function solvePool(study, budget, locked, pool, maxSwaps = 0) {
+  const { hits, weights } = study;
+  const { count, chosen } = constraints(study, budget, locked);
+  const fixed = chosen.length;
+  const included = new Uint8Array(hits.length);
+  const multiplicity = new Uint32Array(weights.length);
+  const gain = i => {
+    let sum = 0;
+    const list = hits[i];
+    for (let p = 0; p < list.length; p++) {
+      const k = list[p];
+      if (!multiplicity[k]) sum += weights[k];
+    }
+    return sum;
+  };
+  function update(i, delta) {
+    included[i] = delta > 0 ? 1 : 0;
+    for (const k of hits[i]) multiplicity[k] += delta;
+  }
+  for (const i of chosen) update(i, 1);
+  while (chosen.length < count) {
+    let best = -1, value = -1;
+    for (const i of pool) {
+      if (included[i]) continue;
+      const next = gain(i);
+      if (next > value || (next === value && i < best)) {
+        best = i;
+        value = next;
+      }
+    }
+    if (best < 0) throw new RangeError('Candidate pool too small for this budget');
+    chosen.push(best);
+    update(best, 1);
+  }
+  let swaps = 0;
+  while (swaps < maxSwaps) {
+    let out = -1, replace = -1, improvement = 1e-12 * study.total;
+    for (let j = fixed; j < chosen.length; j++) {
+      const i = chosen[j];
+      update(i, -1);
+      const loss = gain(i);
+      for (const other of pool) {
+        if (other === i || included[other]) continue;
+        const delta = gain(other) - loss;
+        if (delta > improvement) {
+          out = j;
+          replace = other;
+          improvement = delta;
+        }
+      }
+      update(i, 1);
+    }
+    if (out < 0) break;
+    update(chosen[out], -1);
+    chosen[out] = replace;
+    update(replace, 1);
+    swaps++;
+  }
+  return { ids: chosen, swaps };
+}
+
+/** Reference strategy: full pool, exact marginal utility, no learned pruning. */
+function greedy(study, budget, locked = []) {
+  return solvePool(study, budget, locked, [...study.hits.keys()]).ids;
+}
+
+const SHORTLIST_FRACTION = 0.4;
+const SWAP_LIMIT = 8;
+
+function shortlistFor(scores, budget, locked = []) {
+  const count = Math.max(budget, Math.ceil(SHORTLIST_FRACTION * scores.length));
+  return [...new Set([...locked, ...rank(scores)])].slice(0, count);
+}
+
+function optimize(scene, day, study, budget, locked = []) {
+  const { count, chosen } = constraints(study, budget, locked);
+  if (scene.candidates.length !== study.hits.length) {
+    throw new RangeError('Candidate and study sizes differ');
+  }
+  const rows = siteFeatures(scene, day, study);
+  const predictions = rows.map(row => study.total > 0 ? predict(row) : 0);
+  const shortlist = shortlistFor(predictions, count, chosen);
+  const plan = solvePool(study, count, chosen, shortlist, SWAP_LIMIT);
+  return { ...plan, predictions, shortlist };
+}
+
+
+return {featureNames: featureNames, siteFeatures: siteFeatures, treeValue: treeValue, predict: predict, rank: rank, solvePool: solvePool, greedy: greedy, SHORTLIST_FRACTION: SHORTLIST_FRACTION, SWAP_LIMIT: SWAP_LIMIT, shortlistFor: shortlistFor, optimize: optimize};
+})();
+const __heliosModule4 = (() => {
+const {sun: sun, groundShadows: groundShadows, buildStudy: buildStudy, evaluate: evaluate} = __heliosModule1;
+const {random: random} = __heliosModule0;
+
+
+
+const PI=Math.PI, TAU=PI*2;
+const clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const rgb=a=>'rgb('+a.map(x=>Math.round(clamp(x,0,255))).join(',')+')';
+const fill=(c,color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+function circle(c,x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();
+}
+function path(c,pts,color,stroke,width=1){
+  c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.closePath();
+  if(color){c.fillStyle=color;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function gradient(c,ax,ay,bx,by,a,b){
+  const g=c.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,a);g.addColorStop(1,b);return g;
+}
+function stamp(w,h){
+  const el=document.createElement('canvas');el.width=w;el.height=h;return el;
+}
+// Orthographic world-to-screen transform. The camera looks down from +z at yaw 0.
+function projectCamera(view,w,h,cx,cy,scale){
+  const si=Math.sin(view.yaw),co=Math.cos(view.yaw),pitch=Math.sin(view.pitch);
+  const rise=scale*Math.cos(view.pitch),a=scale*co,b=scale*si*pitch,c=-scale*si,d=scale*co*pitch;
+  const tx=cx-view.x*a-view.z*c,ty=cy-view.x*b-view.z*d;
+  return {a,b,c,d,tx,ty,w,h,scale,rise,si,co,pitch,
+    pt:(x,z,y=0)=>[a*x+c*z+tx,b*x+d*z+ty-rise*y],
+    world:(u,v,y=0)=>{const dx=(u-tx)/scale,dz=(v-ty+rise*y)/scale/pitch;
+      return {x:co*dx+si*dz,z:-si*dx+co*dz}},
+    apply(ctx){ctx.transform(a,b,c,d,tx,ty)}
+  };
+}
+
+// Tree crowns are seeded clusters of leaves, lit from upper left and cached as sprites.
+const crowns=new Map();
+function crown(style,newTree) {
+  const key=style+(newTree?100:0);
+  if(crowns.has(key))return crowns.get(key);
+  const el=stamp(144,144),c=el.getContext('2d'),rng=random(13+style*45);
+  const dark=newTree?[12,91,63]:[13,57,57],light=newTree?[158,255,171]:[[119,189,147],[85,175,151],[141,201,144],[91,174,132]][style%4];
+  const shade=(v)=>rgb(mix(dark,light,clamp(v,0,1)));
+  const clumps=[];
+  for(let i=0;i<82;i++){
+    const t=i*2.4,r=Math.sqrt(rng())*.88,x=r*Math.cos(t),y=r*Math.sin(t);
+    clumps.push({x,y,z:Math.sqrt(1-r*r),r:9+rng()*13});
+  }
+  clumps.sort((a,b)=>a.z-b.z);
+  circle(c,72,72,53,shade(.06));
+  for(const f of clumps){
+    const u=72+f.x*61,v=72+f.y*61,k=.48*f.z-.22*f.x-.36*f.y+rng()*.21;
+    const g=c.createRadialGradient(u-f.r*.32,v-f.r*.45,1,u,v,f.r);
+    g.addColorStop(0,shade(k+.14));g.addColorStop(.72,shade(k-.21));g.addColorStop(1,shade(k-.56));
+    circle(c,u,v,f.r,g);
+    for(let j=0;j<21;j++){
+      const dx=rng()-.5,dy=rng()-.5;
+      circle(c,u+dx*1.45*f.r,v+dy*1.45*f.r,1+rng()*3,shade(k+rng()*.34-.24-.45*dy-.35*dx));
+    }
+  }
+  crowns.set(key,el);return el;
+}
+function tree(c,p,t,idx,added,alpha){
+  const [u,v]=p.pt(t.x,t.z,t.y),r=p.scale*t.r;
+  if(u<-r||v<-r||u>p.w+r||v>p.h+r)return;
+  c.globalAlpha=alpha;
+  fill(c,'#574e42',u-.22*p.scale,v,.44*p.scale,p.rise*t.y);
+  const size=r*2.14;
+  if(added){c.shadowColor='#64ffbca3';c.shadowBlur=Math.min(18,p.scale*2.4)}
+  c.drawImage(crown(idx%4,added),u-size/2,v-size/2,size,size);
+  if(added){
+    c.shadowBlur=0;c.strokeStyle='#b0ffcc';c.lineWidth=1.25;
+    c.beginPath();c.arc(u,v,r*1.07,0,TAU);c.stroke();
+  }
+  c.globalAlpha=1;
+}
+function block(c,p,q,s,alpha,active){
+  const {x,z,w,d,h,style=0,key=0}=q;
+  const [u,v]=p.pt(x,z,h),margin=(w+d)*p.scale*.57;
+  if(u<-margin||u>p.w+margin||v>p.h+margin||v+p.rise*h<-margin)return;
+  c.save();c.globalAlpha=alpha;
+  const ax=p.si>=0?1:-1,az=p.co>=0?1:-1;
+  const ambient=[.92,1,.82,.98,.93][style];
+  // Two visible vertical planes. The facade material is evaluated in local metres.
+  function facade(nx,nz,length,A,B){
+    if(p.rise<.16||Math.abs(A)<.03)return;
+    const illumination=.12+.7*Math.max(0,s.x*nx+s.z*nz)+.16*(nz!==0);
+    const [sx,sy]=p.pt(x+nx*w/2,z+nz*d/2,h);
+    const wall=mix([53,74,99],[182,200,211],illumination).map(k=>k*ambient);
+    c.save();c.transform(A,B,0,p.rise,sx,sy);
+    const l=-length/2;
+    fill(c,gradient(c,0,0,0,h,rgb(wall),rgb(wall.map(t=>t*.52))),l,0,length,h);
+    const floors=Math.max(2,Math.round(h/3.38)),fh=h/floors;
+    const cols=Math.max(3,Math.floor(length/2.75)),step=(length-1.2)/cols;
+    const rng=random(key*157+135);
+    for(let row=0;row<floors;row++){
+      const y=row*fh+.76;
+      const glass=rgb(mix([21,42,63],[91,130,149],illumination*(1-.38*row/floors)));
+      fill(c,glass,l+.58,y,length-1.16,fh*.56);
+      fill(c,'rgba(222,243,255,.27)',l+.1,row*fh+.15,length-.2,.14);
+      for(let j=0;j<cols;j++){
+        const wx=l+.6+j*step,lit=rng();
+        if(lit>.938)fill(c,lit>.994?'#ffe2a4':'#bbada0',wx+.21,y+.16,step-.39,fh*.41);
+        else if(lit>.67)fill(c,'rgba(180,210,223,.21)',wx+.2,y+.1,step-.31,fh*.45);
+        fill(c,rgb(wall),wx,y,style===3?.44:.19,fh*.56);
+      }
+    }
+    if(style===1||style===4)for(let j=1;j<cols;j+=style===4?1:2)
+      fill(c,'rgba(177,201,216,.45)',l+.6+j*step,0,.29,h);
+    fill(c,'rgba(8,19,35,.4)',l,h-.85,length,.85);
+    fill(c,'#c0d3df75',l,0,.18,h);
+    fill(c,'#dce7eb94',l,0,length,.24);
+    c.restore();
+  }
+  facade(0,az,w,p.a,p.b);facade(ax,0,d,p.c,p.d);
+  c.save();p.apply(c);c.translate(x,z);c.translate(-p.si*h*p.rise/(p.pitch*p.scale),-p.co*h*p.rise/(p.pitch*p.scale));
+  const a=-w/2,b=-d/2;
+  const roof=mix([113,138,161],[212,224,231],.32+.55*Math.max(0,s.y)).map(x=>x*ambient);
+  const tint=(n)=>rgb(roof.map(k=>k*n));
+  fill(c,tint(1.12),a,b,w,d);
+  fill(c,tint(.7),a+.38,b+.38,w-.76,d-.76);
+  fill(c,gradient(c,a,b,w/2,d/2,tint(.88),tint(1.01)),a+.67,b+.7,w-1.3,d-1.33);
+  if(style===2||style===4){
+    const sw=Math.max(1,Math.floor((w-4)/4)),sd=Math.max(1,Math.floor((d-4)/4));
+    for(let i=0;i<sw;i++)for(let j=0;j<sd;j++){
+      fill(c,'#314e6a12',a+2+i*4,b+2+j*4,3.84,3.84);
+    }
+  }
+  if(style===1||style===3){
+    // Photovoltaic strips.
+    for(let i=0;i<Math.min(5,Math.floor((w-4)/2.4));i++)
+      for(let j=0;j<Math.min(4,Math.floor((d-3)/5));j++){
+        fill(c,'#4c637a',a+1.6+i*2.45,b+1.8+j*2,2.12,1.67);
+        fill(c,'#7694aa',a+1.6+i*2.45,b+1.8+j*2,2.12,.27);
+      }
+  }
+  const rw=Math.min(5.4,w*.28),rd=Math.min(4.5,d*.27);
+  const dx=-s.x*1.45/Math.max(.35,s.y),dz=-s.z*1.45/Math.max(.35,s.y);
+  fill(c,'rgba(21,38,55,.32)',w/2-rw-2+dx,d/2-rd-2+dz,rw,rd);
+  fill(c,'#6c8194',w/2-rw-2,d/2-rd-2,rw,rd);
+  fill(c,tint(1.19),w/2-rw-2.2,d/2-rd-2.3,rw,rd);
+  for(let j=0;j<2;j++){
+    fill(c,tint(.66),a+1.5+2.7*j,d/2-4,2.1,2.1);
+    circle(c,a+2.55+2.7*j,d/2-2.95,.77,tint(.43));
+    circle(c,a+2.55+2.7*j,d/2-2.95,.47,tint(.72));
+  }
+  if(active){
+    fill(c,'#ffc44d4d',a,b,w,d);c.lineWidth=.55;c.strokeStyle='#ffd176';c.strokeRect(a,b,w,d);
+  }
+  c.restore();c.restore();
+}
+
+function surroundings(scene){
+  const rng=random(1987),blocks=[];
+  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+    if(Math.max(Math.abs(i),Math.abs(j))<=2)continue;
+    for(const a of [-1,1])for(const b of [-1,1]){
+      blocks.push({x:i*64+a*11,z:j*64+b*11,w:13+5*rng(),d:13+5*rng(),h:6+22*rng(),style:Math.floor(rng()*5),key:200+blocks.length,context:true});
+    }
+  }
+  return blocks;
+}
+function ground(c,scene){
+  const el=stamp(2880,2880),g=el.getContext('2d');g.scale(4,4);g.translate(360,360);
+  fill(g,'#172737',-360,-360,720,720);
+  const rng=random(115);
+  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+    g.save();g.translate(64*i,64*j);
+    const inside=Math.max(Math.abs(i),Math.abs(j))<=2;
+    fill(g,inside?'#65788a':'#3c5266',-26.5,-26.5,53,53);
+    fill(g,inside?'#485f70':'#34485c',-26,-26,52,52);
+    fill(g,inside?'#526878':'#344957',-22,-22,44,44);
+    for(let k=-20;k<=20;k+=4){
+      fill(g,'#1a36452c',-26,k,52,.14);fill(g,'#1a36452c',k,-26,.14,52);
+    }
+    for(let turn=0;turn<4;turn++){
+      g.rotate(PI/2);
+      for(let k=-22;k<23;k+=4)fill(g,'#9dacba8a',k,-32,2,.17);
+      fill(g,'#83939f9c',-22,-27.25,44,.16);
+      for(let k=0;k<6;k++)fill(g,'#bec8c9ab',-24,-27.6-k*.8,2.05,.45);
+      if(rng()<.74){
+        const x=rng()*32-18;
+        fill(g,'#06121a7c',x-.4,-30.9,4.6,2.2);
+        fill(g,rng()<.4?'#b7c4d0':'#6c7a88',x,-30.7,4,1.75);
+        fill(g,'#35495c',x+.74,-30.58,2.35,1.5);
+        fill(g,'#aebcc5',x+1.26,-30.58,1.32,1.5);
+      }
+    }
+    g.restore();
+  }
+  for(const park of scene.parks){
+    g.save();g.translate(park.x,park.z);
+    fill(g,'#355e56',-22,-22,44,44);
+    for(let i=0;i<2500;i++)circle(g,rng()*43-21.5,rng()*43-21.5,.5*rng(),'#84b99227');
+    for(let i=0;i<4;i++){
+      g.rotate(PI/2);
+      fill(g,'#9cacaa',-1.2,-23,2.4,23);
+      fill(g,'#748c8a',-19,-19,38,1.5);
+      fill(g,'#a4ada593',-8,-10,16,.7);
+      for(let j=0;j<3;j++)fill(g,'#b09d81',-16+j*12,-16.8,3,.9);
+    }
+    circle(g,0,0,10,'#859f98');circle(g,0,0,8.6,'#3d776a');
+    circle(g,0,0,6.2,'#c5cebf');circle(g,0,0,5.6,'#275b6c');
+    circle(g,0,0,5,'#4daeaf');circle(g,0,0,3.8,'#4cbaba');
+    circle(g,0,0,1.7,'#82d7cc');circle(g,0,0,.77,'#dcf3e6');
+    g.restore();
+  }
+  for(const b of scene.buildings){
+    g.save();g.shadowBlur=23;g.shadowColor='#041421d6';fill(g,'#172932',b.x-b.w/2,b.z-b.d/2,b.w,b.d);g.restore();
+  }
+  return el;
+}
+
+// Draw a continuous light field along sampled sidewalks. Colors interpolate the
+// exposed and shadowed samples. No temperature values are inferred.
+function exposure(scene,day,hour,ids,mode,mask){
+  const el=stamp(1350,1350),c=el.getContext('2d');
+  c.scale(6,6);c.translate(112.5,112.5);
+  const field=mode==='demand';
+  const hit=field?null:evaluate(buildStudy(scene,day,[hour]),ids).mask;
+  for(const route of scene.routes){
+    const {vertical,lane,start,end}=route;
+    const grad=c.createLinearGradient(vertical?lane:-96,vertical?-96:lane,vertical?lane:96,vertical?96:lane);
+    for(let i=start;i<end;i++){
+      const sample=scene.samples[i],t=(i-start+.5)/(end-start),weight=sample.weight;
+      const color=field?rgb(mix([54,133,192],[255,102,145],clamp(weight/3.2,0,1))):
+        hit[i]?'#36cbb5':rgb(mix([255,214,93],[255,72,29],clamp(weight/2.5,0,1)));
+      grad.addColorStop(t,color);
+    }
+    c.beginPath();c.moveTo(vertical?lane:-96,vertical?-96:lane);c.lineTo(vertical?lane:96,vertical?96:lane);
+    c.strokeStyle=grad;c.lineCap='round';
+    for(const [width,a] of [[8,.09],[6,.13],[4,.23],[2.9,.53],[1.8,.7]]){
+      c.globalAlpha=a;c.lineWidth=width;c.stroke();
+    }
+  }
+  return el;
+}
+function getContext(el){return el.getContext('2d')}
+function prepare(el,w,h,ratio){
+  if(el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){
+    el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);
+  }
+  const c=getContext(el);c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);return c;
+}
+function createRenderer(host){
+  const layers=Array.from({length:4},()=>{const el=stamp(1,1);host.appendChild(el);return el});
+  const [terrain,people,objects,handles]=layers;
+  let scene,back,view,roads,colorKey='',heat,context,cam,sorted=[],lastTraffic=0;
+  function render(o) {
+    view=o;
+    const {w,h,cx,cy,scale,ratio,day,hour,ids,layer}=o;
+    if(scene!==o.scene||roads!==o.geometryKey){
+      scene=o.scene;roads=o.geometryKey;back=ground(null,scene);context=surroundings(scene);colorKey='';
+    }
+    cam=projectCamera(o.camera,w,h,cx,cy,scale);
+    const p=cam,s=sun(day,hour),g=prepare(terrain,w,h,ratio);
+    fill(g,'#0d1c2b',0,0,w,h);
+    g.save();p.apply(g);
+    g.drawImage(back,-360,-360,720,720);
+    g.beginPath();
+    for(const polygon of groundShadows(scene,day,hour,ids)){
+      g.moveTo(...polygon[0]);for(let i=1;i<polygon.length;i++)g.lineTo(...polygon[i]);g.closePath();
+    }
+    g.fillStyle='rgba(4,15,35,.58)';g.fill();
+    if(s.y<=0)fill(g,'#0a1427cf',-360,-360,720,720);
+    const key=[day,hour,layer,...ids].join(',');
+    if(layer!=='plain'&&(s.y>0||layer==='demand')){
+      if(key!==colorKey){heat=exposure(scene,day,hour,ids,layer);colorKey=key}
+      g.drawImage(heat,-112.5,-112.5,225,225);
+    }
+    g.restore();
+    const c=prepare(objects,w,h,ratio);
+    sorted=[...context,...scene.buildings,...scene.trees.map((t,i)=>({...t,idx:i})),...ids.map(id=>({...scene.candidates[id],idx:id,added:true}))];
+    const depth=t=>t.x*p.si+t.z*p.co;
+    sorted.sort((a,b)=>depth(a)-depth(b));
+    for(const q of sorted){
+      const dist=Math.max(Math.abs(q.x),Math.abs(q.z));
+      const alpha=(q.context?.35:dist>99?.74:1);
+      if(q.r)tree(c,p,q,q.idx,q.added,alpha);
+      else block(c,p,q,s,alpha,q.key===o.selected);
+    }
+    // Context fades towards district edges, while the active site stays crisp.
+    const fade=c.createRadialGradient(cx,cy,Math.min(w,h)*.22,cx,cy,Math.max(w,h)*.64);
+    fade.addColorStop(0,'rgba(5,16,29,0)');fade.addColorStop(.48,'rgba(5,16,29,.13)');fade.addColorStop(1,'rgba(4,13,25,.84)');
+    fill(c,fade,0,0,w,h);
+    if(s.y<.13)fill(c,'rgba(11,21,47,'+clamp(.13-s.y,0,.45)+')',0,0,w,h);
+    overlay();traffic(performance.now(),true);
+  }
+  function target(x,z,r=0){
+    const [u,v]=cam.pt(x,z,r);return {u,v};
+  }
+  function positions(i){
+    const t=scene.candidates[i];
+    return target(t.x,t.z,view.ids.includes(i)?t.y:0);
+  }
+  function pickSite(x,y){
+    let nearest=null,min=Math.max(13,cam.scale*3.1);
+    scene.candidates.forEach((t,i)=>{
+      const {u,v}=positions(i),distance=Math.hypot(x-u,y-v);
+      if(distance<min){nearest=i;min=distance}
+    });
+    return nearest;
+  }
+  function pickBuilding(x,y){
+    for(let i=sorted.length-1;i>=0;i--){
+      const b=sorted[i];if(!b.h||b.context)continue;
+      const low=cam.world(x,y),high=cam.world(x,y,b.h);
+      let t0=0,t1=1;
+      for(const [key,size] of [['x',b.w],['z',b.d]]){
+        const v=high[key]-low[key],offset=b[key]-low[key];
+        if(Math.abs(v)<1e-8){if(Math.abs(offset)>size/2)t1=-1}
+        else {const a=(offset-size/2)/v,d=(offset+size/2)/v;
+          t0=Math.max(t0,Math.min(a,d));t1=Math.min(t1,Math.max(a,d))}
+      }
+      if(t1>=t0)return b.key;
+    }
+    return null;
+  }
+  function overlay(hover=null){
+    if(!cam)return;
+    const {w,h,ratio,tool,ids}=view,c=prepare(handles,w,h,ratio);
+    if(view.focusSite!=null){
+      const id=view.focusSite,{u,v}=positions(id),r=Math.max(10,scene.candidates[id].r*cam.scale*1.23);
+      c.lineWidth=2;c.strokeStyle='#ffcd6c';c.beginPath();c.arc(u,v,r,0,TAU);c.stroke();
+      c.beginPath();c.moveTo(u,v-r);c.lineTo(u,v-r-14);c.stroke();
+      c.fillStyle='#0c1b2e';c.beginPath();c.roundRect(u-32,v-r-36,64,23,6);c.fill();
+      c.font='600 13px Segoe UI, sans-serif';c.textAlign='center';c.fillStyle='#ffd181';c.fillText('Site '+(id+1),u,v-r-20);
+    }
+    if(tool!=='plant')return;
+    scene.candidates.forEach((t,i)=>{
+      const {u,v}=positions(i),active=i===hover,added=ids.includes(i);
+      const radius=active?10:clamp(cam.scale*1.25,5,8);
+      if(added&&!active)return;
+      circle(c,u,v,radius+1.5,added?'#ff997c':active?'#fff':'#a0ffdc');
+      circle(c,u,v,radius,added?'#a9311b':active?'#04785d':'#0a493f');
+      fill(c,'#fff',u-radius*.6,v-.8,radius*1.2,1.6);
+      if(!added)fill(c,'#fff',u-.8,v-radius*.6,1.6,radius*1.2);
+    });
+  }
+  function traffic(time,force=false){
+    if(!view||(!force&&time-lastTraffic<41))return;
+    lastTraffic=time;
+    const {w,h,ratio,walkers}=view;
+    const c=prepare(people,w,h,ratio);
+    if(!walkers)return;
+    let k=0;
+    for(const route of scene.routes){
+      const {vertical,lane,start}=route;
+      for(let i=0;i<11;i++){
+        k++;
+        const at=((i*17.96+k*13.38+(i%2?-1:1)*time*.0025+1920000)%192+192)%192-96;
+        const q=lane+Math.sin(k*2.8)*.66;
+        if(scene.samples[start+Math.floor((at+96)/2)]?.weight<.7&&i%2)continue;
+        const [u,v]=cam.pt(vertical?q:at,vertical?at:q);
+        const size=clamp(cam.scale*.28,1,2.6);
+        circle(c,u+1,v+1,size*1.4,'#20263899');circle(c,u,v-1,size,'#fffbe7');
+      }
+    }
+  }
+  return {render,pickBuilding,pickSite,overlay,traffic,positions,get camera(){return cam}};
+}
+
+
+return {projectCamera: projectCamera, createRenderer: createRenderer};
+})();
+const __heliosModule5 = (() => {
+const paths={
+  draft:'M3 21h5L21 8l-5-5L3 16z M13 6l5 5 M3 16l5 5 M14 21h7',
+  compare:'M9 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5z M15 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5z M12 2v20',
+  model:'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
+  save:'M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 0 1 6 0c0 2.5-3 2.5-3 5 M12 17h.1',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7.5h.1',
+  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  chev:'M6 9l6 6 6-6',
+  tree:'M12 2a5 5 0 0 0-5 5 5 5 0 0 0 1 10h8a5 5 0 0 0 1-10 5 5 0 0 0-5-5z M12 22V10 M12 14l3-3 M12 15l-3-3',
+  reset:'M3 11a9 9 0 1 1 3 8 M3 4v7h7',
+  spark:'M10 3c1 6 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-3 8-9z M19 2v6 M16 5h6 M19 16v4 M17 18h4',
+  trophy:'M6 3h12v5c0 4-2 7-6 7s-6-3-6-7z M6 5H2c0 5 2 7 6 7 M18 5h4c0 5-2 7-6 7 M12 15v5 M7 21h10',
+  orbit:'M20 11a8 8 0 1 1-8-7 8 8 0 0 1 8 7 M3 10C-1 14 2 17 11 15s13-6 9-8 M16 7l4-1 1 4',
+  plant:'M12 21v-8 M12 16C11 9 3 10 3 10c0 6 4 8 9 6 M12 13C12 5 21 4 21 4c0 7-3 10-9 9 M6 21h12',
+  city:'M2 21h20 M4 21V8h6v13 M10 21V3h9v18 M13 7h.2 M16 7h.2 M13 11h.2 M16 11h.2 M13 15h.2 M16 15h.2 M7 12h.2 M7 16h.2',
+  undo:'M9 5l-6 6 6 6 M4 11h10c5 0 7 2 7 7',
+  redo:'M15 5l6 6-6 6 M20 11H10c-5 0-7 2-7 7',
+  layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+  plus:'M5 12h14 M12 5v14',minus:'M5 12h14',close:'M5 5l14 14 M19 5L5 19',
+  top:'M4 4h16v16H4z M9 4v16 M9 12h11 M15 4v8',
+  fit:'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M4 15v5h5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  play:'M7 4l12 8-12 8z',pause:'M7 5h3v14H7z M14 5h3v14h-3z',
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M7 3v4 M17 3v4 M3 10h18',
+  mouse:'M5 9a7 7 0 1 1 14 0v6a7 7 0 1 1-14 0z M12 6v4',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v3 M12 20v3 M1 12h3 M20 12h3 M4 4l2 2 M18 18l2 2 M4 20l2-2 M18 6l2-2'
+};
+function icon(name){
+  return '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="'+(name==='play'||name==='pause'?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+paths[name]+'"/></svg>';
+}
+function decorate(){
+  document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+  document.getElementById('brand').innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="#ffc255" stroke-linecap="round">'+
+    Array.from({length:24},(_,i)=>'<path transform="rotate('+i*15+' 20 20)" stroke-width="2.08" d="M20 10V'+(i%2?4.1:1.8)+'"/>').join('')+
+    '<circle cx="20" cy="20" r="6.5" fill="#ffc255" stroke="none"/></svg>';
+}
+
+
+return {icon: icon, decorate: decorate};
+})();
+const __heliosModule6 = (() => {
+const {benchmark: benchmark} = __heliosModule2;
+const {STUDY_HOURS: STUDY_HOURS} = __heliosModule0;
+
+
+function hourly(study,mask){
+  return study.hours.map((_,t)=>{
+    let sum=0,weight=0;
+    for(let j=0;j<study.sampleCount;j++){
+      const k=t*study.sampleCount+j;weight+=study.weights[k];sum+=mask[k]*study.weights[k];
+    }
+    return weight?sum/weight:null;
+  });
+}
+function chart(study,scores,other,hour,comparing){
+  const data=hourly(study,scores.mask),ref=hourly(study,study.base),alt=other?hourly(study,other.mask):[];
+  const max=Math.ceil(Math.max(.15,...data,...ref,...alt)*10)/10;
+  const Y=v=>65-61*v/max;
+  // Preserve every sampled value. The chart connects them linearly.
+  const line=a=>a.map((v,i)=>v===null?'':(i&&a[i-1]!==null?'L':'M')+(3+i*16)+' '+Y(v)).join(' ');
+  const curve=line(data),last=data.findLastIndex(v=>v!==null);
+  const shade=last>=0?curve+'L'+(3+16*last)+' 65L3 65Z':'';
+  const marks=[0,1,2,3,4].map(i=>'<line x1="'+(3+i*64)+'" y1="4" x2="'+(3+i*64)+'" y2="65" stroke="#93b1c52e" stroke-dasharray="2 4"/>').join('');
+  const labels=['9 AM','11 AM','1 PM','3 PM','5 PM'].map((n,i)=>'<text font-size="12" x="'+(3+i*64)+'" y="85" fill="#a6b5c6" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+n+'</text>').join('');
+  const idx=Math.min(16,Math.max(0,(hour-9)*2)),lo=Math.floor(idx),hi=Math.ceil(idx);
+  const val=data[lo]*(1-idx+lo)+data[hi]*(idx-lo);
+  const cursor=hour>=9&&hour<=17&&data[lo]!==null&&data[hi]!==null?
+    '<path d="M'+(3+idx*16)+' 4v61" stroke="#dae6ed82" stroke-dasharray="3 3"/><circle r="4" cx="'+(3+idx*16)+'" cy="'+Y(val)+'" fill="#75f6cc" stroke="#15382f" stroke-width="1.5"/>':'';
+  return '<svg viewBox="0 0 262 90" preserveAspectRatio="none"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#52e6bb" stop-opacity=".36"/><stop offset="1" stop-color="#52e6bb" stop-opacity=".01"/></linearGradient></defs>'+
+  marks+labels+'<path d="M3 65H259" stroke="#506276"/><path d="'+shade+'" fill="url(#area)"/><path d="'+line(ref)+'" fill="none" stroke="#9cacc2" stroke-width="1.5" stroke-dasharray="4 4"/>'+
+  '<path d="'+curve+'" stroke-linejoin="round" fill="none" stroke="#65e6bd" stroke-width="2.3"/>'+
+  (comparing?'<path d="'+line(alt)+'" fill="none" stroke="#ffc255" stroke-linejoin="round" stroke-width="2.3"/>':'')+cursor+'</svg>';
+}
+function durationLabel(hour){
+  const min=Math.round(hour*60),h=Math.floor(min/60);
+  return (h%12||12)+':'+String(min%60).padStart(2,'0')+(h>=12?' PM':' AM');
+}
+function pct(v,places=1){return v===null?'No direct sun':(v*100).toFixed(places)+'%'}
+function pp(v,n=2){return (v>=0?'+':'')+(100*v).toFixed(n)+' pp'}
+function modelCard(scene,study,proposal,ai,simple){
+  const b=benchmark;
+  return `<h2>Inside the model</h2>
+  <p>HELIOS ranks planting sites with a learned model. A separate geometry engine checks how much shade each plan actually produces on the sampled district.</p>
+  <div class="gridnum"><div><strong>${scene.candidates.length}</strong>Sites</div><div><strong>${proposal.shortlist.length}</strong>Shortlisted</div><div><strong>20</strong>Selected</div></div>
+  <h3>Current district · 20 trees</h3>
+  <table><thead><tr><th>Strategy</th><th>Daily shade</th></tr></thead><tbody>
+  <tr><td>Existing buildings and trees</td><td>${pct(study.baseline,3)}</td></tr>
+  <tr><td>Full greedy search</td><td>${pct(simple.coverage,3)}</td></tr>
+  <tr class="metric"><td>Learned shortlist + search</td><td>${pct(ai.coverage,3)}</td></tr></tbody></table>
+  <p>${Math.abs(ai.coverage-simple.coverage)<1e-9?'Both strategies tie on this grid.':('Hybrid minus greedy is '+pp(ai.coverage-simple.coverage,3)+'.')} Full greedy is faster at this scale. The model is useful for testing how much we lose by filtering sites.</p>
+  <h3>What the model learned</h3>
+  <p>${b.treeCount} boosted regression trees of depth ${b.depth} predict the shade added by one tree. Inputs include foot traffic, existing shade, crown size and five approximate solar footprints. Greedy selection on the top 40% accounts for overlap. Up to eight swaps refine the plan.</p>
+  <h3>Held-out synthetic districts</h3>
+  <p>${b.trainingSites.toLocaleString('en-US')} sites in ${b.trainDistricts} districts for training. ${b.testSites.toLocaleString('en-US')} sites in ${b.testDistricts} separate districts for evaluation. Mean absolute error per tree was <strong>${b.maePP.toFixed(4)} pp</strong>, versus ${b.coarseMaePP.toFixed(4)} pp for coarse geometry.</p>
+  <table><thead><tr><th>20 trees per district</th><th>Mean gain</th></tr></thead><tbody>
+  ${[['Random',b.randomPP],['Foot traffic only',b.demandPP],['Full greedy',b.greedyPP],['Learned shortlist + search',b.hybridPP]].map(([name,value])=>'<tr><td>'+name+'</td><td>+'+value.toFixed(3)+' pp</td></tr>').join('')}
+  </tbody></table>
+  <h3>Where the model fails</h3>
+  <p>Over 1,095 map-days on the three demo layouts, the hybrid won 13 times, tied 954 times and lost 128 times against greedy. In Garden Walk on December 21, one useful site missed the cutoff by one rank. Swapping it in wins by 0.075 percentage points.</p>
+  <button class="secondary" id="showFailure">Explore the one-tree counterexample</button>
+  <h3>Independent check</h3>
+  <p>For the original Campus Core on June 21, the 20-tree recommendation reached 29.23% from 16.18%. Branch-and-bound verified the best score for these 99 sites on this grid. A separate 0.5 m / 5-minute ray simulation estimated a gain of 12.91 pp versus 13.05 pp on the main grid.</p>
+  <p>All results are simulated. This is a fixed-day design study. Crown growth, weather, temperature, costs, utility conflicts and measured pedestrian counts are outside the model.</p>`;
+}
+function scoringCard(scene,study){
+  return `<h2>How shade is scored</h2>
+  <p>At each time, HELIOS checks whether a ray from a sidewalk sample to the sun intersects a building or a spherical tree crown. A point shaded by two trees counts once.</p>
+  <p><strong>Daily shade</strong> is the fraction of all sunlit-hour pedestrian demand covered by shadows. Each sidewalk sample has a fixed simulated traffic weight. The study uses ${scene.samples.length.toLocaleString('en-US')} points every 2 m, at ${STUDY_HOURS.length} half-hour timestamps from 9 AM to 5 PM. Times below the horizon carry zero weight.</p>
+  <p><strong>Baseline</strong> includes ${scene.buildings.length} current buildings and ${scene.trees.length} established trees. Adding new trees increases shade by the number of percentage points (pp) shown in green. Building edits change the baseline for both competitors.</p>
+  <p><strong>Local solar time</strong> places solar noon at 12 PM. Moving the clock changes the street overlay and the current shadow, while the daily score stays fixed. Changing the date recalculates the day.</p>
+  <p><strong>Scope</strong> is a synthetic district at 33.64° N in the Irvine area. Colors show modeled exposure on sidewalks. The white moving dots illustrate walking routes. Neither the scene nor the foot traffic is a survey of the city.</p>
+  <p>Scored observations today: <strong>${study.weights.reduce((n,w)=>n+(w>0?1:0),0).toLocaleString('en-US')}</strong>.</p>`;
+}
+const guide=`<h2>Design a shaded walk</h2>
+  <p>Try to shade the busiest sidewalks with 20 trees. The first map opens with eight editable starter trees, marked by green rings.</p>
+  <ol>
+  <li><strong>Explore</strong> by dragging the district. Shift-drag or use two fingers to pan. Scroll or pinch to zoom. The square grid button switches to a top view.</li>
+  <li><strong>Plant</strong> by choosing a plus. Select a ringed crown to remove it. Hover over a site to preview its contribution.</li>
+  <li><strong>Buildings</strong> lets you select a structure, edit its height and move it within its block. The score updates for the changed street.</li>
+  <li><strong>Optimize with AI</strong> opens a synchronized comparison. Keep your work or adopt the proposal. <strong>Challenge AI</strong> gives each side 20 new trees and starts you with an empty plan.</li>
+  <li><strong>Model</strong> shows how training and independent checks work. Try the winter example where one swap beats the recommendation.</li>
+  </ol>
+  <p>Choose a district or date to rerun the study. The timeline shows apparent solar time. The score always covers the full study window.</p>
+  <p>Keyboard shortcuts include V, T and B for the tools, R to reset the camera, Ctrl Z to undo and Ctrl Y to redo. With the map focused, use arrow keys to orbit, +/- to zoom and Enter to select the highlighted site or building while editing.</p>`;
+
+
+return {hourly: hourly, chart: chart, durationLabel: durationLabel, pct: pct, pp: pp, modelCard: modelCard, scoringCard: scoringCard, guide: guide};
+})();
+const __heliosModule7 = (() => {
+const {district: district, DISTRICTS: DISTRICTS, STUDY_HOURS: STUDY_HOURS} = __heliosModule0;
+const {buildStudy: buildStudy, evaluate: evaluate, sun: sun} = __heliosModule1;
+const {optimize: optimize, greedy: greedy} = __heliosModule3;
+const {createRenderer: createRenderer} = __heliosModule4;
+const {decorate: decorate, icon: icon} = __heliosModule5;
+const {hourly: hourly, chart: chart, durationLabel: durationLabel, pct: pct, pp: pp, modelCard: modelCard, scoringCard: scoringCard, guide: guide} = __heliosModule6;
+
+
+
+
+
+
+
+const $=id=>document.getElementById(id), on=(id,fn)=>$(id).addEventListener('click',fn);
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+const MAX=20, FIRST=[10,18,28,40,61,71,81,86];
+const compact=()=>window.innerWidth<=820;
+const blankCamera=()=>({x:0,z:0,yaw:-.55,pitch:.83,zoom:1});
+const state={seed:142,day:172,minutes:900,tool:'orbit',compare:false,challenge:false,playing:false,layer:'sun',walkers:!matchMedia('(prefers-reduced-motion: reduce)').matches,selected:null,
+  ids:FIRST.slice(),name:'Starter plan',camera:blankCamera()};
+let scene=district(),study,scores,proposal,ai,reference,geometryKey=0,history=[],future=[],drag=null,hover=null,lastKey=-1;
+let toastTimer,dirty=false,frame=0,preview=null;
+const left=createRenderer($('mapA')),right=createRenderer($('mapB'));
+const pointers=new Map();
+const closePop=()=>{$('layerMenu').hidden=true;$('layers').setAttribute('aria-expanded','false')};
+const closeTip=()=>{$('tip').hidden=true};
+function toast(t){
+  $('toast').innerText=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300);
+}
+function tooltip(t,x,y){
+  const el=$('tip');el.innerText=t;el.hidden=false;
+  el.style.left=clamp(x-el.offsetWidth/2,6,innerWidth-el.offsetWidth-6)+'px';
+  el.style.top=Math.max(6,y-el.offsetHeight-15)+'px';
+}
+function modal(html){
+  stop();closePop();closeTip();$('content').innerHTML=html;
+  if(!$('dialog').open)$('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+function readState(){
+  return {seed:state.seed,day:state.day,minutes:state.minutes,ids:[...state.ids],name:state.name,challenge:state.challenge,
+    buildings:scene.buildings.map(({x,z,h})=>[x,z,h])};
+}
+function remember(snapshot=readState()){
+  history.push(snapshot);if(history.length>80)history.shift();future=[];historyUI();
+}
+function historyUI(){
+  $('undo').disabled=!history.length;$('redo').disabled=!future.length;
+}
+function restoreState(o){
+  stop();
+  state.minutes=o.minutes;
+  state.seed=o.seed;state.day=o.day;state.ids=[...o.ids];state.name=o.name;state.challenge=o.challenge;
+  scene=district(o.seed);scene.buildings.forEach((b,i)=>{[b.x,b.z,b.h]=o.buildings[i]});
+  state.selected=null;state.compare=false;state.tool='orbit';lastKey=-1;
+  geometryKey++;recalculate();
+}
+function travel(from,to){
+  if(!from.length)return;
+  to.push(readState());restoreState(from.pop());
+}
+function recalculate(){
+  study=buildStudy(scene,state.day,STUDY_HOURS);
+  proposal=optimize(scene,state.day,study,MAX);
+  ai=evaluate(study,proposal.ids);
+  reference=greedy(study,MAX);
+  refresh();
+}
+function refresh(){
+  scores=evaluate(study,state.ids);$('day').value=state.day;$('district').value=state.seed;
+  $('coverage').innerHTML=(scores.coverage*100).toFixed(1)+'<span>%</span>';
+  $('gain').textContent=pp(scores.coverage-scores.baseline,1);
+  $('base').textContent='Baseline '+pct(scores.baseline)+'  ·  9 AM – 5 PM';
+  $('count').innerHTML='<b>'+state.ids.length+'</b> / '+MAX;
+  $('segments').innerHTML=Array.from({length:MAX},(_,i)=>'<i class="'+(i<state.ids.length?'used':'')+'"></i>').join('');
+  $('planName').textContent=state.challenge?'Challenge · '+(MAX-state.ids.length)+' left':state.name;
+  $('clear').disabled=!state.ids.length;
+  $('chartKey').innerHTML='<span><i></i>Your plan</span><span><i class="ref"></i>Baseline</span>'+(state.compare?'<span><i class="ai"></i>AI</span>':'');
+  const cmp=state.compare;
+  $('mapB').hidden=!cmp;$('compareTags').hidden=!cmp;$('tools').hidden=cmp;
+  $('design').classList.toggle('on',!cmp);$('compare').classList.toggle('on',cmp);
+  $('design').setAttribute('aria-pressed',String(!cmp));$('compare').setAttribute('aria-pressed',String(cmp));
+  $('leftTag').textContent='Your plan · '+pct(scores.coverage,2);$('rightTag').textContent='AI plan · '+pct(ai.coverage,2);
+  $('alternative').hidden=!cmp;$('budget').hidden=cmp;
+  const delta=scores.coverage-ai.coverage;
+  if(cmp){
+    const result=state.ids.length<MAX?'You used '+state.ids.length+' of 20 trees. Finish planting for an equal-budget comparison.':
+      (Math.abs(delta)<1e-9?'You matched the AI.':delta>0?'You beat the AI by '+pp(delta,3).slice(1)+'.':'AI leads by '+pp(-delta,3).slice(1)+'.');
+    $('alternative').innerHTML='<div class="row between"><span>AI plan · 20 trees</span><strong>'+pct(ai.coverage,2)+'</strong></div><p>'+result+'</p>';
+  }
+  $('optimize').innerHTML=icon('spark')+(cmp?'Adopt AI plan':state.challenge?'Check my score':'Optimize with AI');
+  $('challenge').innerHTML=icon(cmp?'draft':'trophy')+(cmp?'Back to design':state.challenge?'End challenge':'Challenge AI');
+  $('build').disabled=state.challenge;
+  for(const id of ['orbit','plant','build']){
+    const active=state.tool===id;$(id).classList.toggle('on',active);$(id).setAttribute('aria-pressed',String(active));
+  }
+  $('instructions').hidden=cmp||state.tool==='orbit'||state.selected!==null;
+  $('instructions').innerText=state.tool==='plant'?(state.ids.length===MAX?'Budget full. Select a ringed tree to remove it.':'Select + to plant. Select a ringed tree to remove it.'):'Select a building to change its height or position.';
+  $('building').hidden=state.selected===null||cmp;
+  if(state.selected!==null){
+    const b=scene.buildings[state.selected];$('height').value=b.h;$('heightText').textContent=b.h+' m';$('buildingTitle').textContent='Building '+(state.selected+1);
+    for(const btn of document.querySelectorAll('[data-move]'))btn.disabled=!canMove(b,...btn.dataset.move.split(',').map(Number));
+  }
+  $('scene').style.cursor=state.tool==='orbit'?'grab':'crosshair';
+  $('walkers').checked=state.walkers;historyUI();updateTime();closeTip();hover=null;queue();
+}
+function updateTime(){
+  const hour=state.minutes/60,s=sun(state.day,hour);
+  $('hour').value=state.minutes;$('hour').style.setProperty('--p',((state.minutes-360)/720*100)+'%');
+  $('hour').setAttribute('aria-valuetext',durationLabel(hour)+' solar time');
+  $('clock').firstElementChild.textContent=durationLabel(hour);
+  $('clock').lastElementChild.innerHTML=icon('sun')+(s.y>0?s.altitude.toFixed(1)+'° alt.':'Sunset');
+  $('curve').innerHTML=chart(study,scores,ai,hour,state.compare);
+  const layer=state.layer;
+  $('legend').hidden=layer==='plain';
+  $('legendName').textContent=layer==='sun'?'Sun exposure':'Foot traffic';
+  $('instant').textContent=layer==='demand'?'':s.y<=0?'Night':'Now';
+  $('legend').querySelector('.ramp').style.background=layer==='sun'?'':'linear-gradient(90deg,#3685c0,#ff6691)';
+  $('rampText').innerHTML=layer==='sun'?'<span>Shaded</span><span>Exposed</span>':'<span>Low</span><span>High</span>';
+  document.querySelectorAll('[data-layer]').forEach(el=>el.classList.toggle('on',el.dataset.layer===layer));
+  queue();
+}
+function queue(){
+  if(!dirty){dirty=true;requestAnimationFrame(paint)}
+}
+function paint(){
+  dirty=false;
+  const w=$('scene').clientWidth,h=$('scene').clientHeight,mobile=compact(),cmp=state.compare;
+  if(!w||!h)return;
+  const side=mobile?0:$('panel').getBoundingClientRect().right+16;
+  const viewWidth=w-side,ratio=Math.min(window.devicePixelRatio||1,1.75);
+  const opts={scene,geometryKey,camera:state.camera,ratio,ids:state.ids,day:state.day,hour:state.minutes/60,walkers:state.walkers,layer:state.layer,tool:state.tool,selected:state.selected};
+  if(cmp){
+    const stack=mobile&&w<640;
+    const seam=stack?Math.round((h-140)/2+15):Math.round(viewWidth/2+side);
+    const sw=stack?w:viewWidth/2,sh=stack?seam:h;
+    const scale=Math.max(.6,Math.min(sw/214,(sh-(stack?32:118))/154))*state.camera.zoom;
+    const cy=stack?sh*.59:h*.46;
+    $('mapA').style.cssText=stack?'bottom:'+(h-seam)+'px':'right:'+(w-seam)+'px';
+    $('mapB').style.cssText=stack?'top:'+seam+'px':'left:'+seam+'px';
+    const mine=state.ids.filter(i=>!proposal.ids.includes(i)),theirs=proposal.ids.filter(i=>!state.ids.includes(i));
+    const swap=mine.length===1&&theirs.length===1;
+    left.render({...opts,w:stack?w:seam,h:sh,cx:stack?w/2:side+sw/2,cy,scale,focusSite:swap?mine[0]:null});
+    right.render({...opts,w:stack?w:w-seam,h:stack?h-seam:h,cx:sw/2,cy,scale,ids:proposal.ids,selected:null,focusSite:swap?theirs[0]:null});
+    document.querySelector('.seam').style.cssText=stack?'top:'+seam+'px;height:1px;width:100%;left:0':'left:'+seam+'px';
+    $('leftTag').style.left=(stack?w/2:side+sw/2)+'px';
+    $('rightTag').style.left=(stack?w/2:seam+sw/2)+'px';
+    $('leftTag').style.top=stack?'14px':'';
+    $('rightTag').style.top=stack?seam+9+'px':'';
+  }else{
+    $('mapA').style.cssText='';
+    const scale=Math.max(1.35,Math.min(viewWidth/(mobile?133:207),h/(mobile?156:158)))*state.camera.zoom;
+    left.render({...opts,w,h,cx:side+viewWidth*.485,cy:h*(mobile?.41:.477),scale});
+  }
+  $('needle').style.transform='rotate('+Math.atan2(left.camera.si,left.camera.co*left.camera.pitch)+'rad)';
+  const unit=[5,10,20,50,100].find(v=>v*left.camera.scale>52)||100;
+  $('scale').style.width=unit*left.camera.scale+'px';$('scale').innerText=unit+' m';
+  $('plus').disabled=state.camera.zoom>=3;$('minus').disabled=state.camera.zoom<=.55;
+}
+function animate(t){
+  if(state.playing&&t-frame>=105){
+    frame=t;
+    if(state.minutes>=1080)stop();
+    else {state.minutes+=5;updateTime()}
+  }
+  if(state.walkers&&!document.hidden&&!$('dialog').open){
+    left.traffic(t);if(state.compare)right.traffic(t);
+  }
+  requestAnimationFrame(animate);
+}
+function stop(){
+  state.playing=false;$('play').innerHTML=icon('play');$('play').setAttribute('aria-label','Play solar time');
+}
+function setTool(tool){
+  if(tool==='build'&&state.challenge)return;
+  state.tool=tool;state.selected=null;state.compare=false;lastKey=-1;
+  if(compact())$('panel').classList.remove('expanded');
+  closePop();refresh();
+}
+function zoom(delta){
+  state.camera.zoom=clamp(state.camera.zoom*delta,.55,3);queue();
+}
+function reset(){state.camera=blankCamera();queue()}
+function toggleSite(id){
+  if(id===null||id===undefined)return;
+  const has=state.ids.includes(id);
+  if(!has&&state.ids.length>=MAX)return toast('20 trees placed. Remove one to free a site.');
+  remember();
+  state.ids=has?state.ids.filter(i=>i!==id):[...state.ids,id];
+  state.name='Custom plan';refresh();
+  if(!has&&state.ids.length===MAX&&state.challenge)toast('20 trees planted. Check your score.');
+}
+function canMove(b,dx,dz){
+  const x=b.x+dx,z=b.z+dz,cx=Math.round(b.x/64)*64,cz=Math.round(b.z/64)*64;
+  if(Math.abs(x-cx)+b.w/2>21||Math.abs(z-cz)+b.d/2>21)return false;
+  const collides=scene.buildings.some(q=>q!==b&&Math.abs(x-q.x)<(b.w+q.w)/2+1&&Math.abs(z-q.z)<(b.d+q.d)/2+1);
+  if(collides)return false;
+  return !scene.trees.some(t=>Math.abs(t.x-x)<b.w/2+.3&&Math.abs(t.z-z)<b.d/2+.3);
+}
+function resultView(){
+  if(state.compare)return;
+  state.compare=true;state.tool='orbit';state.selected=null;closePop();
+  if(compact())$('panel').classList.remove('expanded');
+  refresh();
+  if(state.challenge&&state.ids.length===MAX)toast($('alternative').querySelector('p').textContent);
+}
+function changeScene(id){
+  remember();scene=district(id);state.seed=id;state.name='Custom plan';state.ids=[];state.selected=null;state.compare=false;state.tool='orbit';state.challenge=false;
+  geometryKey++;lastKey=-1;reset();recalculate();
+}
+function showCounterexample(){
+  remember();state.seed=315;state.day=355;state.minutes=840;scene=district(315);state.selected=null;geometryKey++;state.tool='orbit';state.compare=true;state.challenge=false;reset();
+  recalculate();state.ids=proposal.ids.map(i=>i===7?78:i);state.name='One-tree swap';refresh();
+  $('dialog').close();toast('One tree moved. Your plan wins by '+pp(scores.coverage-ai.coverage,3).slice(1)+'. Undo to restore.');
+}
+function beginChallenge(){
+  if(state.challenge){remember();state.challenge=false;setTool('orbit');return}
+  modal('<h2>Can you match the AI?</h2><p>You have 20 trees. Plant them where they shade the busiest sidewalks across the full day. The AI gets the same locations and budget. A tie counts as a win.</p><p>Starting clears the starter trees. Buildings stay fixed during the challenge. Undo restores your earlier plan.</p><button id="start" class="primary">Start planting</button>');
+  on('start',()=>{remember();state.ids=[];state.challenge=true;state.name='Custom plan';$('dialog').close();setTool('plant')});
+}
+function editBuilding(id){if(id===null)return;state.selected=id;refresh()}
+function bindInputs(){
+  for(const tool of ['orbit','plant','build'])on(tool,()=>setTool(tool));
+  on('design',()=>setTool('orbit'));on('compare',resultView);on('challenge',beginChallenge);
+  on('optimize',()=>{
+    if(!state.compare)return resultView();
+    remember();state.ids=[...proposal.ids];state.name='AI plan';state.challenge=false;setTool('orbit');toast('AI plan applied · '+pct(ai.coverage,2)+' daily shade');
+  });
+  on('collapse',()=>$('panel').classList.toggle('expanded'));
+  on('clear',()=>{remember();state.ids=[];state.name='Custom plan';setTool('plant')});
+  on('undo',()=>travel(history,future));on('redo',()=>travel(future,history));
+  on('closeBuilding',()=>{state.selected=null;refresh()});
+  $('height').addEventListener('input',()=>{
+    const b=scene.buildings[state.selected];if(!b)return;
+    if(!preview)preview=readState();b.h=Number($('height').value);recalculate();
+  });
+  $('height').addEventListener('change',()=>{if(preview){remember(preview);preview=null}});
+  for(const btn of document.querySelectorAll('[data-move]')){
+    btn.onclick=()=>{
+      const [dx,dz]=btn.dataset.move.split(',').map(Number),b=scene.buildings[state.selected];
+      if(canMove(b,dx,dz)){remember();b.x+=dx;b.z+=dz;geometryKey++;recalculate()}
+    };
+  }
+  on('restore',()=>{
+    const b=scene.buildings[state.selected],q=district(state.seed).buildings[state.selected];
+    if(!canMove(b,q.x-b.x,q.z-b.z))return toast('Another object occupies the original footprint. Move it first.');
+    remember();Object.assign(b,q);geometryKey++;recalculate();
+  });
+  $('district').onchange=e=>changeScene(Number(e.target.value));
+  $('day').onchange=e=>{remember();state.day=Number(e.target.value);recalculate()};
+  $('hour').oninput=e=>{stop();state.minutes=Number(e.target.value);updateTime()};
+  on('play',()=>{
+    if(state.playing)return stop();state.playing=true;
+    if(state.minutes===1080)state.minutes=360;
+    $('play').innerHTML=icon('pause');$('play').setAttribute('aria-label','Pause solar time');updateTime();
+  });
+  on('fit',reset);on('plus',()=>zoom(1.21));on('minus',()=>zoom(1/1.21));
+  on('compass',()=>{state.camera.yaw=0;queue()});
+  on('top',()=>{state.camera.pitch=state.camera.pitch>1.48?.83:Math.PI/2;queue()});
+  on('layers',()=>{$('layerMenu').hidden=!$('layerMenu').hidden;$('layers').setAttribute('aria-expanded',String(!$('layerMenu').hidden))});
+  document.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{state.layer=el.dataset.layer;closePop();updateTime()});
+  $('walkers').onchange=e=>{state.walkers=e.target.checked;queue()};
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#layerMenu,#layers'))closePop()});
+  on('help',()=>modal(guide));on('scoreInfo',()=>modal(scoringCard(scene,study)));
+  on('method',()=>{modal(modelCard(scene,study,proposal,ai,evaluate(study,reference)));on('showFailure',showCounterexample)});
+  on('export',exportDialog);
+  $('dialog').addEventListener('click',e=>{if(e.target!==$('dialog'))return;const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close()});
+  const slot=e=>{const b=$('curve').getBoundingClientRect();return clamp(Math.round((e.clientX-b.left)/b.width*16),0,16)};
+  $('curve').addEventListener('pointermove',e=>{
+    const i=slot(e);tooltip(durationLabel(STUDY_HOURS[i])+' · '+pct(hourly(study,scores.mask)[i])+' shade',e.clientX,e.clientY);
+  });
+  $('curve').addEventListener('pointerleave',closeTip);
+  on('curve',e=>{stop();state.minutes=STUDY_HOURS[slot(e)]*60;updateTime()});
+}
+function mapInputs(){
+  const el=$('scene'),local=e=>[e.clientX,e.clientY-el.getBoundingClientRect().top];
+  const span=()=>{const [a,b]=[...pointers.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]};
+  const pan=(dx,dy)=>{
+    const p=left.camera,m=p.world(0,0),n=p.world(dx,dy),v=state.camera;
+    v.x=clamp(v.x+m.x-n.x,-116,116);v.z=clamp(v.z+m.z-n.z,-116,116);
+  };
+  function previewSite(id,x,y){
+    if(hover===id&&id!==null)return;
+    hover=id;left.overlay(id);
+    if(id===null){closeTip();return}
+    const added=state.ids.includes(id);
+    const plan=added?state.ids.filter(i=>i!==id):[...state.ids,id];
+    const gain=evaluate(study,plan).coverage-scores.coverage;
+    tooltip((added?'Remove':'Plant')+' · Site '+(id+1)+' · '+pp(gain),x,y);
+  }
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('wheel',e=>{e.preventDefault();closeTip();zoom(Math.exp(-e.deltaY*.0012))},{passive:false});
+  el.addEventListener('pointerdown',e=>{
+    el.setPointerCapture(e.pointerId);const [x,y]=local(e);pointers.set(e.pointerId,[x,y]);
+    drag={x,y,startX:x,startY:y,moved:false,pan:e.shiftKey||e.button!==0};closeTip();
+    if(pointers.size===2){drag.prev=span();drag.moved=true}
+  });
+  el.addEventListener('pointermove',e=>{
+    const [x,y]=local(e);
+    if(!drag){
+      if(state.tool==='plant'&&!state.compare&&e.pointerType!=='touch')previewSite(left.pickSite(x,y),e.clientX,e.clientY);
+      return;
+    }
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,[x,y]);
+    if(pointers.size===2){
+      const cur=span(),prev=drag.prev||cur;pan(cur[1]-prev[1],cur[2]-prev[2]);zoom(cur[0]/Math.max(prev[0],1));drag.prev=cur;drag.moved=true;return;
+    }
+    if(!drag.moved&&Math.hypot(x-drag.startX,y-drag.startY)<4)return;
+    drag.moved=true;el.classList.add('drag');
+    const dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y;
+    if(drag.pan)pan(dx,dy);
+    else {state.camera.yaw-=dx*.006;state.camera.pitch=clamp(state.camera.pitch+dy*.006,.32,Math.PI/2)}
+    queue();
+  });
+  el.addEventListener('pointerleave',()=>{closeTip();hover=null;if(!drag)left.overlay()});
+  function up(e){
+    pointers.delete(e.pointerId);el.classList.remove('drag');
+    if(!drag)return;
+    if(!drag.moved&&!state.compare&&e.type==='pointerup'&&e.button===0){
+      const [x,y]=local(e);
+      if(state.tool==='plant')toggleSite(left.pickSite(x,y));
+      if(state.tool==='build')editBuilding(left.pickBuilding(x,y));
+    }
+    if(pointers.size===1){
+      const [p]=pointers.values();drag={x:p[0],y:p[1],moved:true,pan:true};
+    }else drag=null;
+  }
+  el.onpointerup=up;el.onpointercancel=up;
+  window.addEventListener('keydown',e=>{
+    if($('dialog').open||e.target.matches('input,select,textarea'))return;
+    const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
+    if(cmd&&['z','y'].includes(k)){e.preventDefault();if(k==='y'||e.shiftKey)travel(future,history);else travel(history,future);return}
+    if(cmd||e.altKey)return;
+    if(k==='escape'){closePop();setTool('orbit');return}
+    if(k==='r')reset();if(k==='v')setTool('orbit');if(k==='t')setTool('plant');if(k==='b')setTool('build');
+    if(e.target!==el)return;
+    if(k==='+'||k==='=')zoom(1.2);if(k==='-')zoom(1/1.2);
+    if(k.startsWith('arrow')){
+      e.preventDefault();const direction=k==='arrowleft'||k==='arrowup'?-1:1;
+      if(state.tool==='orbit'){
+        if(k==='arrowleft'||k==='arrowright')state.camera.yaw+=direction*.12;
+        else state.camera.pitch=clamp(state.camera.pitch-direction*.08,.32,Math.PI/2);
+        queue();
+      }else{
+        const items=state.tool==='plant'?scene.candidates:scene.buildings;
+        lastKey=(lastKey+direction+items.length)%items.length;
+        const obj=items[lastKey];state.camera.x=obj.x;state.camera.z=obj.z;queue();
+        if(state.tool==='plant')requestAnimationFrame(()=>{const {u,v}=left.positions(lastKey);hover=null;previewSite(lastKey,u,v+el.offsetTop+55)});
+        else editBuilding(lastKey);
+      }
+    }
+    if(k==='enter'&&lastKey>=0&&state.tool==='plant')toggleSite(lastKey);
+  });
+}
+function save(data,type,ext){
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const link=document.createElement('a');link.href=url;link.download='HELIOS-'+state.seed+'-day'+state.day+'.'+ext;
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function exportDialog(){
+  const hdr='HELIOS · '+DISTRICTS.find(x=>x.id===state.seed).name+' · '+$('day').selectedOptions[0].text;
+  modal(`<h2>Export study</h2><p>${hdr}</p><p>Current plan <strong>${pct(scores.coverage,2)}</strong> with ${state.ids.length} trees. AI proposal <strong>${pct(ai.coverage,2)}</strong> with 20 trees. The files keep both plans.</p>
+    <button class="primary" id="png">Save comparison image · PNG</button>
+    <button class="secondary" id="csv">Hourly scores · CSV</button>
+    <button class="secondary" id="json">Full simulation · JSON</button>
+    <button class="secondary" id="load">Open a saved JSON study</button><input type="file" hidden id="file" accept="application/json,.json">
+    <p id="loadMessage"></p>`);
+  on('json',()=>save(JSON.stringify({version:1,layout:readState(),minutes:state.minutes,scene,study:{latitude:33.64,synthetic:true,time:'Local solar time',hours:STUDY_HOURS,baseline:study.baseline,coverage:scores.coverage,ai:ai.coverage,aiIds:proposal.ids,greedyIds:reference,shortlist:proposal.shortlist,estimatedStandaloneGain:proposal.predictions,siteIndexing:'Zero-based. Display numbers are index + 1.'}},null,2),'application/json','json'));
+  on('csv',()=>{
+    const series=[study.base,scores.mask,ai.mask,evaluate(study,reference).mask].map(m=>hourly(study,m));
+    const rows=STUDY_HOURS.map((t,i)=>[state.seed,state.day,t,...series.map(s=>s[i]===null?'':(s[i]*100).toFixed(6))].join(','));
+    save('synthetic_district,day_of_year,solar_hour,baseline_pct,your_plan_pct,ai_pct,greedy_pct\r\n'+rows.join('\r\n'),'text/csv','csv');
+  });
+  on('png',()=>{
+    const img=document.createElement('canvas');img.width=2064;img.height=1132;const c=img.getContext('2d');
+    c.fillStyle='#0e1621';c.fillRect(0,0,img.width,img.height);c.fillStyle='#ffc255';c.font='600 37px Segoe UI, sans-serif';c.fillText(hdr,48,64);
+    c.font='26px Segoe UI, sans-serif';c.fillStyle='#c8d6e1';c.fillText(durationLabel(state.minutes/60)+' solar time',1760,62);
+    for(const [i,ids,coverage] of [[0,state.ids,scores.coverage],[1,proposal.ids,ai.coverage]]){
+      const holder=document.createElement('div'),renderer=createRenderer(holder),x=48+i*995;
+      renderer.render({scene,geometryKey,camera:{...blankCamera(),yaw:state.camera.yaw,pitch:state.camera.pitch},w:973,h:805,cx:486,cy:405,scale:4.05,ratio:1,day:state.day,hour:state.minutes/60,ids,layer:state.layer,walkers:false,tool:'orbit'});
+      for(const canvas of holder.children)c.drawImage(canvas,x,98);
+      c.fillStyle=i?'#ffc255':'#65e6bd';c.font='600 32px Segoe UI, sans-serif';c.fillText((i?'AI proposal':'Your plan')+'   /   '+ids.length+' trees   /   '+pct(coverage,2)+' daily shade',x,965);
+    }
+    c.fillStyle='#c8d6e1';c.font='24px Segoe UI, sans-serif';c.fillText('Simulated district at 33.64° N   ·   Existing shade '+pct(study.baseline,2)+'   ·   Weighted sidewalk samples every 2 m, 09:00–17:00 solar time',48,1035);
+    c.fillText('Map layer: '+(state.layer==='sun'?'Sun exposure  /  teal = shade, amber to red = exposed by pedestrian demand':state.layer==='plain'?'Base map':'Foot traffic  /  blue = low, pink = high')+'   ·   Ringed crowns = new trees',48,1080);
+    img.toBlob(blob=>{if(blob)save(blob,'image/png','png')});
+  });
+  on('load',()=>$('file').click());
+  $('file').onchange=async e=>{
+    try{
+      const file=e.target.files[0];if(!file||file.size>5e6)throw Error();
+      const raw=JSON.parse(await file.text()),l=raw.layout;
+      if(raw.version!==1||!DISTRICTS.some(x=>x.id===l.seed)||!Number.isInteger(l.day)||l.day<1||l.day>365||!Array.isArray(l.ids)||l.ids.length>MAX||new Set(l.ids).size!==l.ids.length)throw Error();
+      const original=district(l.seed);
+      if(l.ids.some(i=>!Number.isInteger(i)||!original.candidates[i])||!Array.isArray(l.buildings)||l.buildings.length!==original.buildings.length)throw Error();
+      for(const [i,line] of l.buildings.entries()){
+        const b=original.buildings[i],x0=Math.round(b.x/64)*64,z0=Math.round(b.z/64)*64;
+        if(!Array.isArray(line)||line.length!==3||!line.every(Number.isFinite)||Math.abs(line[0]-x0)+b.w/2>21||Math.abs(line[1]-z0)+b.d/2>21||line[2]<3||line[2]>55)throw Error();
+      }
+      const minutes=Number.isInteger(raw.minutes)&&raw.minutes>=360&&raw.minutes<=1080&&raw.minutes%5===0?raw.minutes:900;
+      remember();restoreState({...l,minutes,name:'Imported plan',challenge:false});reset();$('dialog').close();toast('Study loaded and scores recomputed.');
+    }catch{$('loadMessage').textContent='Choose a valid HELIOS simulation JSON file.'}
+  };
+}
+decorate();
+$('district').innerHTML=DISTRICTS.map(d=>'<option value="'+d.id+'">'+d.name+'</option>').join('');
+for(let i=1;i<=365;i++){
+  const date=new Date(Date.UTC(2025,0,i));
+  if(date.getUTCDate()===1){const group=document.createElement('optgroup');group.label=date.toLocaleString('en-US',{month:'long',timeZone:'UTC'});$('day').appendChild(group)}
+  const label=date.toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  $('day').lastElementChild.appendChild(new Option(label,String(i)));
+}
+$('ticks').innerHTML='<i></i>'.repeat(49);
+bindInputs();mapInputs();recalculate();
+window.addEventListener('resize',queue);
+requestAnimationFrame(animate);
+
+
+return {};
+})();
+</script>
+</body>
+</html>

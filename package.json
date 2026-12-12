@@ -1,0 +1,16 @@
+{
+  "name": "helios-urban-shade-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive urban shade planner with deterministic solar geometry and learned planting-site selection.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "build": "node scripts/offline.mjs HELIOS.html",
+    "train": "node research/train.mjs && node scripts/figures.mjs",
+    "verify": "node --test && node research/audit.mjs --check && node research/seasonality.mjs --check",
+    "benchmark": "node research/profile.mjs"
+  }
+}
