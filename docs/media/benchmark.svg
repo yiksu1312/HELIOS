@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 337" role="img" aria-labelledby="title desc">
+  <title id="title">Greedy search and the learned shortlist tie for first</title>
+  <desc id="desc">Mean additional pedestrian shade across 24 held-out synthetic districts in percentage points. Random sites 5.314, Foot traffic only 8.494, Full greedy 11.736, ML shortlist + search 11.736.</desc>
+  <rect width="1000" height="337" rx="16" fill="#0d1826"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#e7eff9" font-size="20">
+    <text x="36" y="44" font-weight="600" font-size="25">How much shade does each plan add?</text>
+    <text x="36" y="77" fill="#a9bfd0" font-size="17">Mean gain over existing shade   ·   24 held-out districts   ·   20 trees per plan</text>
+    <text x="968" y="77" text-anchor="end" fill="#a9bfd0" font-size="17">Percentage points</text>
+    <text x="36" y="132">Random sites</text>
+    <rect x="279" y="116" width="576" height="18" rx="4" fill="#1e3042"/>
+    <rect x="279" y="116" width="255.050" height="18" rx="4" fill="#7890a8"/>
+    <text x="968" text-anchor="end" fill="#7890a8" font-weight="600" y="132">+5.314</text>
+<text x="36" y="183">Foot traffic only</text>
+    <rect x="279" y="167" width="576" height="18" rx="4" fill="#1e3042"/>
+    <rect x="279" y="167" width="407.736" height="18" rx="4" fill="#94b3ce"/>
+    <text x="968" text-anchor="end" fill="#94b3ce" font-weight="600" y="183">+8.494</text>
+<text x="36" y="234">Full greedy</text>
+    <rect x="279" y="218" width="576" height="18" rx="4" fill="#1e3042"/>
+    <rect x="279" y="218" width="563.325" height="18" rx="4" fill="#67d9bc"/>
+    <text x="968" text-anchor="end" fill="#67d9bc" font-weight="600" y="234">+11.736</text>
+<text x="36" y="285">ML shortlist + search</text>
+    <rect x="279" y="269" width="576" height="18" rx="4" fill="#1e3042"/>
+    <rect x="279" y="269" width="563.325" height="18" rx="4" fill="#ffc263"/>
+    <text x="968" text-anchor="end" fill="#ffc263" font-weight="600" y="285">+11.736</text>
+    <path d="M279 303H855" stroke="#42576b"/>
+    <text x="279" text-anchor="middle" y="325" fill="#93adbf" font-size="15">0</text><text x="423" text-anchor="middle" y="325" fill="#93adbf" font-size="15">3</text><text x="567" text-anchor="middle" y="325" fill="#93adbf" font-size="15">6</text><text x="711" text-anchor="middle" y="325" fill="#93adbf" font-size="15">9</text><text x="855" text-anchor="middle" y="325" fill="#93adbf" font-size="15">12</text>
+  </g>
+</svg>
